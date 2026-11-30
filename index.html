@@ -1,0 +1,1867 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="阙志轩的交互式 3D 作品集。转动立方体，探索组成它的八块作品拼块。">
+  <meta name="theme-color" content="#101010">
+  <title>PIECES OF ME · 阙志轩</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #101010;
+      --ink: #f4f4ee;
+      --muted: #a6a6a0;
+      --lime: #c6ff00;
+      --line: #30302e;
+      --gutter: clamp(22px, 4.1vw, 72px);
+      --mono: "Bahnschrift", "SFMono-Regular", Consolas, monospace;
+      font-family: "Segoe UI", "Microsoft YaHei", system-ui, sans-serif;
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    body { margin: 0; background: var(--bg); color: var(--ink); }
+    button { color: inherit; font: inherit; cursor: pointer; }
+    button:focus-visible, [tabindex]:focus-visible { outline: 2px solid var(--lime); outline-offset: 4px; }
+    button:disabled { cursor: default; opacity: .45; }
+    :focus:not(:focus-visible) { outline: none; }
+    [hidden] { display: none !important; }
+    p, h1, h2, h3, figure { margin: 0; }
+
+    .site-header {
+      display: flex; align-items: center; justify-content: space-between; gap: 18px;
+      min-height: 77px; margin-inline: var(--gutter); border-bottom: 1px solid var(--line);
+    }
+    .wordmark, .nav-button, .reset-button, .close-button {
+      display: inline-flex; align-items: center; justify-content: center; gap: 10px;
+      min-height: 44px; background: none; border: 0;
+    }
+    .wordmark { padding: 0; font: 700 .84rem var(--mono); white-space: nowrap; letter-spacing: .07em; }
+    .grid-icon {
+      display: inline-block; flex: none; width: 15px; height: 15px;
+      background: conic-gradient(from 90deg, currentColor 25%, transparent 0 50%, currentColor 0 75%, transparent 0);
+      border: 1px solid currentColor; color: var(--lime);
+    }
+    .primary-nav { display: flex; align-items: center; gap: clamp(2px, 1.9vw, 30px); }
+    .nav-button { padding: 0 10px; color: var(--muted); font-size: .875rem; white-space: nowrap; text-decoration: none; }
+    .nav-button:focus-visible { outline: 2px solid var(--lime); outline-offset: 4px; }
+    .nav-button:hover { color: var(--lime); }
+
+    .workspace {
+      position: relative; isolation: isolate; display: grid; align-items: center;
+      grid-template-columns: minmax(186px, .76fr) minmax(0, 2.8fr) minmax(172px, .87fr);
+      grid-template-rows: auto minmax(0, 1fr);
+      grid-template-areas: "hero hero hero" "actions stage index";
+      column-gap: clamp(14px, 2vw, 38px);
+      min-height: max(700px, calc(100svh - 77px));
+      margin-inline: var(--gutter);
+      padding-bottom: 24px;
+    }
+    .hero { grid-area: hero; padding-block: clamp(24px, 4.4vh, 55px) clamp(16px, 2.8vh, 32px); }
+    .creator {
+      display: flex; align-items: center; gap: 10px; margin-bottom: clamp(14px, 2.3vh, 26px);
+      color: var(--lime); font-size: .84rem; font-weight: 600; letter-spacing: .1em;
+    }
+    .creator::before { content: ""; width: 17px; height: 1px; background: currentColor; }
+    .hero h1 {
+      font-family: "Arial Black", "Helvetica Neue", Arial, sans-serif;
+      font-size: clamp(70px, 12.55vw, 240px); font-weight: 900;
+      line-height: .83; letter-spacing: -.092em; white-space: nowrap;
+    }
+    .hero h1 span {
+      color: transparent; -webkit-text-stroke: clamp(1px, .15vw, 3px) var(--ink);
+    }
+    .hero-side { grid-area: actions; align-self: end; padding-bottom: clamp(24px, 4.8vh, 60px); }
+    .hero-line { max-width: 16ch; font-size: clamp(1.14rem, 1.95vw, 1.85rem); line-height: 1.14; letter-spacing: -.035em; }
+    .hero-actions { display: flex; align-items: flex-start; flex-direction: column; gap: 5px; margin-top: 23px; }
+    .list-button {
+      display: inline-flex; align-items: center; justify-content: center; gap: 12px;
+      min-height: 44px; padding: 9px 13px;
+      background: transparent; color: var(--ink); border: 1px solid transparent;
+      font-size: .85rem; font-weight: 600; text-decoration: none;
+    }
+    .list-button:hover { color: var(--lime); }
+    .work-link { background: var(--lime); color: #171c00; border-color: var(--lime); }
+    .work-link:hover { background: #defc75; color: #171c00; border-color: #defc75; }
+    .list-button .grid-icon { width: 11px; height: 11px; color: currentColor; }
+
+    .stage {
+      grid-area: stage; display: grid; grid-template-rows: minmax(0, 1fr) auto;
+      align-self: stretch; min-width: 0; min-height: 410px;
+      border: 1px solid var(--line); background: #121411;
+    }
+    .field {
+      position: relative; isolation: isolate; min-width: 0; min-height: 0; overflow: hidden;
+      background: radial-gradient(ellipse at 50% 58%, #343d22 0%, #1c2118 43%, #121411 79%);
+    }
+    .field::before {
+      content: ""; position: absolute; inset: 0; pointer-events: none;
+      background: repeating-linear-gradient(90deg, #afc89415 0 1px, transparent 1px 42px),
+                  repeating-linear-gradient(#afc89415 0 1px, transparent 1px 42px);
+      background-position: center center;
+      mask-image: radial-gradient(ellipse at 50% 50%, #000 10%, #0000 75%);
+    }
+    .field::after {
+      content: ""; position: absolute; inset: 12px; z-index: -1; pointer-events: none;
+      color: #b9d18e65;
+      background: linear-gradient(currentColor, currentColor) left top / 12px 1px,
+                  linear-gradient(currentColor, currentColor) left top / 1px 12px,
+                  linear-gradient(currentColor, currentColor) right top / 12px 1px,
+                  linear-gradient(currentColor, currentColor) right top / 1px 12px,
+                  linear-gradient(currentColor, currentColor) left bottom / 12px 1px,
+                  linear-gradient(currentColor, currentColor) left bottom / 1px 12px,
+                  linear-gradient(currentColor, currentColor) right bottom / 12px 1px,
+                  linear-gradient(currentColor, currentColor) right bottom / 1px 12px;
+      background-repeat: no-repeat;
+    }
+    #scene { position: absolute; inset: 0; display: block; width: 100%; height: 100%; touch-action: none; cursor: grab; }
+    #scene:focus-visible { outline-offset: -3px; }
+    #scene:active { cursor: grabbing; }
+    #scene.over-piece:not(:active) { cursor: pointer; }
+    .scene-status {
+      position: absolute; inset: 0; display: grid; place-content: center;
+      text-align: center; color: var(--muted); padding: 24px; pointer-events: none;
+    }
+    .scene-status > span { max-width: 24ch; line-height: 1.6; }
+    .hover-label {
+      position: absolute; z-index: 1; max-width: min(265px, 80%); padding: 10px 13px;
+      background: #161616; border: 1px solid var(--line); border-left: 2px solid var(--lime);
+      color: var(--ink); font-size: .875rem; line-height: 1.4; pointer-events: none;
+    }
+    .hover-label b { color: var(--lime); font: 600 .8rem var(--mono); margin-right: 8px; }
+    .stage-tools {
+      display: flex; align-items: center; justify-content: center; gap: clamp(10px, 1.5vw, 24px);
+      padding: 7px 10px; min-width: 0; border-top: 1px solid var(--line); color: var(--muted);
+      font-size: .8rem; white-space: nowrap;
+    }
+    .stage-tools span + span::before { content: "·"; color: var(--lime); margin-right: clamp(10px, 1.5vw, 24px); }
+    .reset-button {
+      margin-left: 4px; padding: 0 9px; border: 1px solid var(--line); min-height: 40px;
+      color: var(--ink); font-size: .8rem;
+    }
+    .reset-button:not(:disabled):hover { color: var(--lime); border-color: var(--lime); }
+    .reset-mark { font-size: 1.1rem; line-height: 1; }
+    .touch-hints { display: none; }
+
+    .index { grid-area: index; justify-self: stretch; padding: 12px 0; }
+    .index-head {
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      border-bottom: 1px solid #66665d; padding: 0 0 13px;
+    }
+    .index-head h2 { text-transform: uppercase; font: 700 .85rem var(--mono); letter-spacing: .1em; }
+    .index-head span { color: var(--lime); font: 600 .8rem var(--mono); }
+    .piece-row {
+      display: grid; grid-template-columns: 2.25rem 1fr; align-items: center; text-align: left;
+      width: 100%; min-height: 42px; padding: 8px 0;
+      background: none; border: 0; border-bottom: 1px solid var(--line);
+      font-size: .86rem; line-height: 1.35;
+    }
+    .piece-number { font: 600 .79rem var(--mono); color: var(--muted); letter-spacing: .06em; }
+    .piece-row:hover, .piece-row.is-hovered, .piece-row:hover .piece-number,
+    .piece-row.is-hovered .piece-number { color: var(--lime); }
+    .piece-row.is-reserved { color: var(--muted); }
+    .work-showcase {
+      margin-inline: var(--gutter); padding-block: clamp(43px, 7vw, 104px);
+      border-top: 1px solid var(--line); scroll-margin-top: 12px;
+    }
+    .showcase-header {
+      display: flex; justify-content: space-between; align-items: end;
+      flex-wrap: wrap; gap: 10px 18px; margin-bottom: clamp(20px, 3.2vw, 46px);
+    }
+    .showcase-header h2 { font-size: clamp(2.15rem, 6.4vw, 6.5rem); line-height: .98; letter-spacing: -.055em; }
+    .showcase-header p { padding-bottom: .25em; color: var(--muted); font: 600 .8rem var(--mono); letter-spacing: .1em; }
+    .featured-works { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: clamp(24px, 3vw, 45px) clamp(13px, 2vw, 30px); }
+    .work-card {
+      grid-column: span 4; min-width: 0; width: 100%; padding: 0; text-align: left;
+      display: grid; grid-template-rows: auto 1fr; background: none; border: 0;
+    }
+    .work-card:nth-child(1) { grid-column: span 7; }
+    .work-card:nth-child(2) { grid-column: span 5; }
+    .work-card-visual {
+      display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 1px;
+      aspect-ratio: 1.98; overflow: hidden; background: #222420; border: 1px solid var(--line);
+      transition: border-color .24s ease;
+    }
+    .work-card:nth-child(-n+2) .work-card-visual { aspect-ratio: auto; height: clamp(235px, 30vw, 535px); }
+    .work-card-visual img {
+      display: block; width: 100%; height: 100%; min-height: 0; object-fit: cover;
+      transition: transform .42s cubic-bezier(.2,.7,.25,1);
+    }
+    .work-card:hover .work-card-visual, .work-card:focus-visible .work-card-visual { border-color: var(--lime); }
+    .work-card:hover img, .work-card:focus-visible img { transform: scale(1.035); }
+    .work-card-label {
+      display: grid; grid-template-columns: 1fr auto; align-items: start; gap: 5px 10px;
+      padding-block: 13px; border-bottom: 1px solid var(--line);
+    }
+    .work-card-label small { grid-column: 1; color: var(--muted); font-size: .76rem; }
+    .work-card-label strong { grid-column: 1; font-size: clamp(.95rem, 1.75vw, 1.55rem); line-height: 1.28; }
+    .work-card-arrow {
+      grid-area: 1 / 2 / span 2; align-self: center; color: var(--lime); font-size: 1.3rem;
+      transition: translate .24s ease;
+    }
+    .work-card:hover .work-card-arrow, .work-card:focus-visible .work-card-arrow { translate: 2px -2px; }
+
+    @keyframes content-entrance {
+      from { opacity: 0; translate: 0 13px; }
+      to { opacity: 1; translate: 0 0; }
+    }
+    @media (prefers-reduced-motion: no-preference) {
+      html { scroll-behavior: smooth; }
+      .hero, .hero-side, .index { animation: content-entrance .55s cubic-bezier(.2,.7,.25,1) both; }
+      .hero-side, .index { animation-delay: .09s; }
+      .piece-panel[open] .case-content { animation: content-entrance .32s cubic-bezier(.2,.7,.25,1) both; }
+    }
+    html:has(.piece-panel[open]) { overflow: hidden; }
+
+    dialog.piece-panel {
+      position: fixed; inset: 0; width: 100%; height: 100%; height: 100dvh;
+      max-width: none; max-height: none; margin: 0; padding: 0; border: 0;
+      background: var(--bg); overflow: auto; overscroll-behavior: contain;
+      scroll-padding-top: 90px;
+    }
+    .piece-panel::backdrop { backdrop-filter: none; }
+    .dialog-bar {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      margin-bottom: 19px;
+    }
+    .case-header {
+      position: sticky; z-index: 1; top: 0; background: var(--bg);
+      border-bottom: 1px solid var(--line);
+    }
+    .case-header-inner, .case-content {
+      width: 100%; max-width: 1370px; padding-inline: var(--gutter); margin-inline: auto;
+    }
+    .case-header-inner {
+      min-height: 68px; display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    }
+    .piece-meta {
+      color: var(--lime); font: 600 .82rem var(--mono), "Microsoft YaHei", sans-serif;
+      letter-spacing: .04em; line-height: 1.45;
+    }
+    .close-button {
+      flex: none; width: 44px; min-height: 44px; padding: 0; border: 1px solid var(--line); font-size: 1.55rem;
+      line-height: 1; font-weight: 300;
+    }
+    .close-button:hover { border-color: var(--lime); color: var(--lime); }
+    .case-back {
+      width: auto; gap: 9px; padding-inline: 12px; font-size: .9rem; white-space: nowrap;
+    }
+    .case-back span { font-size: 1.35rem; line-height: 1; }
+    .dialog-bar h2 { font-size: clamp(1.65rem, 2.65vw, 2.8rem); line-height: 1.15; }
+    .case-content { padding-block: clamp(24px, 4.5vw, 70px) clamp(48px, 7vw, 100px); }
+    .case-intro { display: grid; gap: clamp(18px, 4.2vw, 64px); align-items: center; }
+    .case-intro:has(.case-cover:not([hidden])) { grid-template-columns: minmax(0, .86fr) minmax(0, 1.25fr); }
+    .case-intro h2 {
+      font-size: clamp(2.25rem, 4.6vw, 4.75rem); line-height: 1.1;
+      letter-spacing: -.045em; text-wrap: balance;
+    }
+    .case-intro p, .case-section p, .about-copy { color: #d0d0c8; line-height: 1.72; }
+    .case-intro p { margin-top: 16px; max-width: 33em; font-size: clamp(1rem, 1.4vw, 1.175rem); }
+    .piece-panel figure { min-width: 0; }
+    .piece-panel figure img { display: block; width: 100%; height: auto; background: #0d0d0d; }
+    .piece-panel figcaption { margin-top: 8px; color: var(--muted); font-size: .875rem; line-height: 1.45; }
+    .case-photo {
+      display: block; position: relative; width: 100%; padding: 0;
+      background: #0d0d0d; border: 1px solid var(--line); cursor: zoom-in;
+    }
+    .case-photo:hover { border-color: var(--lime); }
+    .case-section {
+      margin-top: clamp(24px, 4.4vw, 68px); padding-top: clamp(20px, 2.65vw, 40px);
+      border-top: 1px solid var(--line);
+    }
+    .case-section h3 { margin: 0 0 12px; font-size: clamp(1.35rem, 2.35vw, 2.1rem); line-height: 1.2; }
+    .case-section p { max-width: 48em; }
+    .case-section blockquote {
+      margin: 14px 0 0; padding-left: 12px; border-left: 2px solid var(--lime);
+      color: var(--muted); font-size: .9rem; line-height: 1.65;
+    }
+    .case-gallery {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
+      align-items: start; gap: 16px; margin-top: 18px;
+    }
+    .case-gallery .case-photo img { aspect-ratio: 16 / 10; object-fit: contain; }
+    .case-gallery:has(figure:only-child) .case-photo img { aspect-ratio: auto; max-height: 62svh; }
+    .case-action {
+      display: inline-flex; align-items: center; min-height: 44px; padding: 9px 15px;
+      margin-top: 16px; border: 1px solid var(--line); background: none; font-weight: 600;
+    }
+    .case-action:hover { border-color: var(--lime); }
+    a.case-action { color: inherit; text-decoration: none; }
+    .case-photo.film-cover { cursor: pointer; }
+    .film-cover::after {
+      content: "▶　" attr(aria-label); position: absolute; bottom: 11px; left: 11px;
+      padding: 9px 13px; color: #171c00; background: var(--lime); font-size: .9rem; font-weight: 700;
+    }
+    #media-dialog { width: min(1080px, calc(100vw - 24px)); padding: clamp(14px, 2vw, 26px); }
+    #media-dialog h2 { font-size: clamp(1.1rem, 2vw, 1.65rem); }
+    #media-dialog .dialog-bar { margin-bottom: 12px; }
+    #media-dialog video, .media-viewport img {
+      display: block; width: 100%; max-height: 70svh; object-fit: contain; background: #0d0d0d;
+    }
+    .media-viewport { overflow: auto; }
+    .media-viewport img.spread { min-width: 960px; }
+    .media-hint { margin-top: 9px; color: var(--muted); font-size: .875rem; }
+    .board-gallery .case-photo img { aspect-ratio: 5 / 6; }
+    .poster-gallery { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .poster-gallery .case-photo img { aspect-ratio: auto; }
+    .case-section:has(.poster-gallery) {
+      margin-top: clamp(22px, 3vw, 42px); padding-top: 0; border-top: 0;
+    }
+    @media (max-width: 640px) {
+      .poster-gallery { grid-template-columns: minmax(0, 1fr); gap: 22px; }
+    }
+    .case-gallery .case-photo img.case-qr {
+      width: 164px; max-width: 100%; aspect-ratio: 1; margin: 18px auto; image-rendering: pixelated;
+    }
+    #zoom-board { margin: 0 0 12px; }
+    .media-viewport:has(.board, .poster) { max-height: 67svh; }
+    .media-viewport img.board { max-height: none; }
+    .media-viewport img.board.zoomed { width: max(100%, 1600px); }
+    .media-viewport img.poster {
+      width: auto; height: auto; max-width: 100%; max-height: 67svh; margin-inline: auto;
+    }
+    .media-viewport img.poster.zoomed { width: max(100%, 1150px); max-width: none; max-height: none; }
+    .media-viewport img.case-qr { width: min(250px, 100%); margin-inline: auto; image-rendering: pixelated; }
+
+    .silver-iteration {
+      display: grid; grid-template-columns: minmax(0, .75fr) minmax(0, 1.25fr);
+      grid-template-areas: "title demo" "copy demo"; grid-template-rows: auto 1fr;
+      column-gap: clamp(24px, 4.2vw, 64px); align-items: start;
+    }
+    .silver-iteration > h3 { grid-area: title; }
+    .silver-iteration > p { grid-area: copy; }
+    .silver-demo-slot { grid-area: demo; min-width: 0; margin-top: 16px; }
+    .silver-demo {
+      --silver-ink: #322114;
+      --silver-subtle: #60503f;
+      --silver-line: #d8bd9b;
+      --silver-accent: #a53b08;
+      --silver-paper: #fffaf2;
+      color: var(--silver-ink); background: var(--silver-paper); border: 1px solid var(--silver-line);
+      border-radius: 18px; overflow: hidden; font-size: 1rem; line-height: 1.5;
+    }
+    .silver-demo.is-large { font-size: 1.25rem; }
+    .silver-head {
+      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;
+      padding: clamp(12px, 2vw, 20px); color: var(--silver-ink);
+      background: #f8e8d2; border-bottom: 1px solid var(--silver-line);
+    }
+    .silver-brand { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; font-weight: 700; }
+    .silver-brand small { font-size: .84em; color: var(--silver-subtle); font-weight: 500; }
+    .silver-demo button, .silver-demo input {
+      min-height: 48px; padding: 8px 12px; border: 1px solid var(--silver-line); border-radius: 8px;
+      font: inherit; color: var(--silver-ink); background: #fffdf8;
+    }
+    .silver-demo :focus-visible { outline: 3px solid #265a42; outline-offset: 2px; }
+    .silver-demo button:hover { border-color: var(--silver-accent); }
+    .silver-demo button[aria-pressed="true"] { background: #f9dfc6; border-color: var(--silver-accent); }
+    .silver-demo p { color: var(--silver-ink); line-height: 1.5; }
+    .silver-demo .silver-note, .silver-demo .silver-status { color: var(--silver-subtle); }
+    .silver-body { padding: clamp(13px, 2.2vw, 24px); }
+    .silver-body h4 { margin: 0 0 10px; font-size: 1.28em; line-height: 1.3; }
+    .silver-step label { display: block; margin-bottom: 6px; font-weight: 650; }
+    .silver-search { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; }
+    .silver-search label { grid-column: 1 / -1; margin-bottom: -2px; }
+    .silver-search input { min-width: 0; width: 100%; }
+    .silver-brand h4 { margin: 0; font-size: 1.12em; line-height: 1.25; }
+    .silver-brand img { width: 42px; height: 42px; border-radius: 9px; }
+    .silver-price, .silver-order-total dd { color: var(--silver-accent); }
+    .silver-shortcuts, .silver-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+    .silver-shortcuts button { padding-inline: 10px; font-size: .9em; color: #275537; border-color: #a4b69e; }
+    .silver-demo .silver-primary, .silver-demo .silver-search button {
+      background: var(--silver-accent); color: #fff; border-color: var(--silver-accent); font-weight: 700;
+    }
+    .silver-demo .silver-primary:hover, .silver-demo .silver-search button:hover { background: #853204; }
+    .silver-products { display: grid; gap: 8px; margin-top: 12px; }
+    .silver-demo .silver-product {
+      width: 100%; display: flex; gap: 12px; align-items: center; text-align: left; min-height: 66px;
+    }
+    .silver-demo .silver-product img { width: 54px; height: 54px; object-fit: contain; background: #f8e8d2; }
+    .silver-product-info { display: grid; flex: 1; gap: 3px; min-width: 0; }
+    .silver-product-info > span { font-size: .9em; color: var(--silver-subtle); }
+    .silver-open { margin-inline-start: auto; color: var(--silver-accent); font-weight: 700; white-space: nowrap; }
+    .silver-summary { display: grid; gap: 0; margin-block: 12px; }
+    .silver-summary > div { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding-block: 11px; border-bottom: 1px solid #e8daca; }
+    .silver-summary dt { white-space: nowrap; }
+    .silver-summary dd { margin: 0; text-align: right; }
+    .silver-quantity { display: flex; gap: 8px; align-items: center; justify-content: flex-end; }
+    .silver-quantity button { min-width: 48px; }
+    .silver-order-total { font-weight: 750; }
+    .silver-status { margin-top: 9px; font-size: .9em; }
+    .silver-note { margin-top: 12px; font-size: .875em; }
+    @media (max-width: 380px) {
+      .silver-demo .silver-product { gap: 8px; }
+      .silver-demo .silver-product img { width: 34px; height: 42px; }
+      .silver-actions > button { width: 100%; }
+    }
+
+    .site-footer {
+      display: flex; align-items: center; justify-content: flex-end; gap: 14px;
+      min-height: 62px; margin-inline: var(--gutter); border-top: 1px solid var(--line);
+      color: var(--muted); font: 500 .76rem var(--mono); letter-spacing: .08em;
+    }
+    .footer-state { display: inline-flex; align-items: center; gap: 9px; }
+    .footer-state::before { content: ""; width: 7px; height: 7px; border: 1px solid var(--lime); background: var(--lime); }
+    .footer-state[data-limited]::before { background: transparent; border-color: var(--muted); }
+
+    dialog {
+      color: var(--ink); background: #171717; border: 1px solid #44443f; padding: clamp(21px, 3.3vw, 38px);
+      max-width: calc(100% - 24px); max-height: calc(100% - 24px);
+      width: min(800px, calc(100vw - 32px)); overflow: auto;
+    }
+    dialog::backdrop { background: #000b; backdrop-filter: blur(7px); }
+    #info-dialog { width: min(525px, calc(100vw - 32px)); }
+    .collection { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+    .collection-button {
+      display: grid; align-content: space-between; gap: 9px; text-align: left; width: 100%;
+      min-height: 98px; padding: 13px 14px; background: #1e1e1d; border: 1px solid var(--line);
+    }
+    .collection-button:hover { background: #242619; border-color: var(--lime); }
+    .collection-button strong { font-size: 1rem; line-height: 1.35; }
+    .collection-button small { color: var(--muted); font-size: .82rem; }
+    .collection-button .piece-number { color: var(--lime); }
+    .info-subtitle { color: var(--lime); font-weight: 700; margin: 0 0 12px; }
+
+    @media (max-width: 1060px) and (min-width: 781px) {
+      .workspace { grid-template-columns: minmax(145px, .74fr) minmax(0, 2.45fr) minmax(147px, .78fr); }
+      .stage-tools { gap: 8px; flex-wrap: wrap; }
+      .stage-tools span + span::before { margin-right: 8px; }
+    }
+    @media (max-width: 780px) {
+      .site-header { min-height: 65px; }
+      .workspace {
+        grid-template-columns: minmax(0, 1fr); grid-template-rows: auto;
+        grid-template-areas: "hero" "stage" "actions";
+        min-height: auto; padding-bottom: 27px;
+      }
+      .case-intro:has(.case-cover:not([hidden])) { grid-template-columns: minmax(0, 1fr); }
+      .case-header-inner { min-height: 60px; }
+      .case-gallery { gap: 13px; }
+      .silver-iteration { grid-template-columns: minmax(0, 1fr); grid-template-areas: "title" "copy" "demo"; }
+      .hero { padding-block: 31px 20px; }
+      .hero h1 { font-size: clamp(36px, 12.5vw, 104px); }
+      .hero-side { display: flex; flex-wrap: wrap; gap: 10px 22px; align-items: center; padding: 16px 0 0; }
+      .hero-line { max-width: none; font-size: 1rem; }
+      .hero-actions { flex-direction: row; flex-wrap: wrap; gap: 2px; margin-top: 0; }
+      .stage { height: clamp(308px, calc(100svh - 290px), 490px); min-height: 0; }
+      .index { display: none; }
+      .stage-tools { flex-wrap: wrap; padding-inline: 4px; }
+      .featured-works { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .work-card, .work-card:nth-child(-n+2) { grid-column: auto; }
+      .work-card:nth-child(-n+2) .work-card-visual { aspect-ratio: 1.55; height: auto; }
+      .site-footer { min-height: 54px; }
+    }
+    @media (max-width: 520px) {
+      .site-header { flex-wrap: wrap; justify-content: flex-start; gap: 0 16px; padding-block: 3px; }
+      .featured-works { grid-template-columns: minmax(0, 1fr); }
+    }
+    @media (max-width: 440px) {
+      .site-header { gap: 4px; }
+      .wordmark { gap: 7px; font-size: .72rem; }
+      .primary-nav { gap: 0; }
+      .nav-button { padding: 0 6px; font-size: .8rem; }
+      .stage-tools { gap: 10px; }
+      .stage-tools span + span::before { margin-right: 10px; }
+      .reset-button { margin: 0; gap: 4px; padding-inline: 6px; }
+      .collection { grid-template-columns: minmax(0, 1fr); }
+      .collection-button { min-height: 85px; }
+    }
+    @media (max-width: 360px) {
+      .stage { height: clamp(275px, calc(100svh - 320px), 385px); }
+    }
+    @media (pointer: coarse) {
+      .mouse-hints { display: none; }
+      .touch-hints { display: inline; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .001ms !important; }
+    }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <button type="button" class="wordmark" data-home aria-label="PIECES OF ME，返回 3D 探索"><span class="grid-icon" aria-hidden="true"></span> PIECES OF ME</button>
+    <nav class="primary-nav" aria-label="主导航">
+      <button type="button" class="nav-button" data-home>3D 探索</button>
+      <a class="nav-button" href="#works">精选作品</a>
+      <button type="button" class="nav-button" data-info="about" aria-haspopup="dialog">关于</button>
+      <a class="nav-button" href="resume.html">简历</a>
+    </nav>
+  </header>
+
+  <main>
+    <section class="workspace" id="workspace" aria-labelledby="site-heading">
+      <div class="hero">
+        <p class="creator">阙志轩 · 视觉传达设计</p>
+        <h1 id="site-heading" lang="en">PIECES <span>OF ME</span></h1>
+      </div>
+
+      <section class="stage" aria-label="3D 作品集">
+        <div class="field" id="field">
+          <canvas id="scene" tabindex="0" aria-label="由八块作品拼块组成的 3D 立方体。可用方向键旋转、加减键缩放。" aria-describedby="scene-instructions">可通过“查看全部拼块”打开同一组项目。</canvas>
+          <p id="scene-status" class="scene-status" role="status"><span>正在载入 3D 场景…</span></p>
+          <div id="hover-label" class="hover-label" aria-hidden="true" hidden><b></b><span></span></div>
+        </div>
+        <div class="stage-tools" id="scene-instructions">
+          <span>拖动旋转</span>
+          <span class="mouse-hints">滚轮缩放</span><span class="touch-hints">双指缩放</span>
+          <span>点选拼块</span>
+          <button type="button" class="reset-button" id="reset"><span class="reset-mark" aria-hidden="true">↺</span> 重置视角</button>
+        </div>
+      </section>
+
+      <aside class="index" id="work-index" aria-labelledby="index-heading">
+        <div class="index-head"><h2 id="index-heading" lang="en">Piece Index</h2><span aria-label="共八个拼块">08</span></div>
+        <div id="index-items"></div>
+      </aside>
+
+      <div class="hero-side">
+        <p class="hero-line" lang="en">Every piece tells my story.</p>
+        <div class="hero-actions">
+          <a class="list-button work-link" href="#works">浏览精选 <span aria-hidden="true">↓</span></a>
+          <button type="button" id="show-list" class="list-button" aria-haspopup="dialog"><span class="grid-icon" aria-hidden="true"></span> 查看全部拼块</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="work-showcase" id="works" aria-labelledby="works-heading">
+      <header class="showcase-header">
+        <h2 id="works-heading">精选作品</h2>
+        <p>影像 · UI · 海报 · 三维</p>
+      </header>
+      <div class="featured-works" id="featured-works"></div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <span class="footer-state" id="footer-state">3D 场景载入中</span>
+  </footer>
+
+  <dialog class="piece-panel" id="piece-panel" aria-labelledby="piece-heading">
+    <header class="case-header">
+      <div class="case-header-inner">
+        <p class="piece-meta" id="piece-meta"></p>
+        <form method="dialog">
+          <button class="close-button case-back" id="close-piece" autofocus><span aria-hidden="true">×</span> 返回作品集</button>
+        </form>
+      </div>
+    </header>
+    <article class="case-content">
+      <div class="case-intro">
+        <div>
+          <h2 id="piece-heading"></h2>
+          <p id="piece-description"></p>
+        </div>
+        <div id="case-cover" class="case-cover" hidden></div>
+      </div>
+      <div id="case-sections"></div>
+    </article>
+  </dialog>
+
+  <dialog id="list-dialog" aria-labelledby="list-heading">
+    <div class="dialog-bar">
+      <h2 id="list-heading">作品列表</h2>
+      <form method="dialog"><button class="close-button" aria-label="关闭作品列表">×</button></form>
+    </div>
+    <div id="collection" class="collection"></div>
+  </dialog>
+
+  <dialog id="info-dialog" aria-labelledby="info-heading">
+    <div class="dialog-bar">
+      <h2 id="info-heading"></h2>
+      <form method="dialog"><button class="close-button" aria-label="关闭">×</button></form>
+    </div>
+    <p class="info-subtitle" id="info-subtitle"></p>
+    <p class="about-copy" id="info-copy"></p>
+  </dialog>
+
+  <dialog id="media-dialog" aria-labelledby="media-heading">
+    <div class="dialog-bar">
+      <h2 id="media-heading"></h2>
+      <form method="dialog"><button class="close-button" aria-label="关闭预览">×</button></form>
+    </div>
+    <button id="zoom-board" class="case-action" type="button" aria-pressed="false" aria-controls="media-viewport" hidden>放大展板</button>
+    <video id="film-player" controls playsinline preload="none" hidden></video>
+    <div class="media-viewport" id="media-viewport" hidden><img id="large-image" alt=""></div>
+    <p class="media-hint" id="media-hint" role="status" hidden></p>
+  </dialog>
+
+  <script>
+  "use strict";
+  function createCubeScene(canvas, { onHover, onSelect, onFallback } = {}) {
+    const gl = canvas.getContext('webgl', { alpha: true, antialias: true });
+    const unavailable = { select() {}, reset() {}, resize() {} };
+
+    if (!gl) {
+      onFallback?.();
+      return unavailable;
+    }
+
+    const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const corners = [
+      [0.59, 0.59, 0.59], [-0.59, 0.59, 0.59],
+      [0.59, -0.59, 0.59], [-0.59, -0.59, 0.59],
+      [0.59, 0.59, -0.59], [-0.59, 0.59, -0.59],
+      [0.59, -0.59, -0.59], [-0.59, -0.59, -0.59],
+    ];
+    const initialPitch = 0.42;
+    const initialYaw = -0.56;
+    const initialDistance = 7.72;
+    const rotationIdleDelay = 2000;
+    const halfSize = 0.52;
+    const radius = 0.098;
+    const tangent = Math.tan(33 * Math.PI / 360);
+    const pointers = new Map();
+    const projection = new Float32Array([
+      1, 0, 0, 0, 0, 1, 0, 0, 0, 0, -1.005, -1, 0, 0, -0.201, 0,
+    ]);
+    const emphasis = corners.map(() => 0);
+    const pieces = [];
+    let width = 1;
+    let height = 1;
+    let baseFocal = 1;
+    let focal = 1;
+    let pitch = initialPitch;
+    let yaw = initialYaw;
+    let distance = initialDistance;
+    let targetPitch = pitch;
+    let targetYaw = yaw;
+    let targetDistance = distance;
+    let active = null;
+    let hover = null;
+    let focusX = 0;
+    let focusY = 0;
+    let focusDistance = 0;
+    let frame = 0;
+    let lastTime = 0;
+    let idleTime = 0;
+    let rotateAfter = 0;
+    let viewOffset = [0, 0, -distance];
+    let rotation = new Float32Array(9);
+    let dragStart = null;
+    let dragged = false;
+    let pointerPosition = null;
+    let lost = false;
+
+    const vertex = [
+      'attribute vec3 aPoint; attribute vec3 aNormal;',
+      'uniform mat4 uProjection; uniform mat3 uRotation;',
+      'uniform vec3 uOrigin; uniform vec3 uView;',
+      'varying vec3 vNormal; varying vec3 vPosition;',
+      'void main() {',
+      '  vNormal = uRotation * aNormal;',
+      '  vPosition = uRotation * aPoint + uOrigin + uView;',
+      '  gl_Position = uProjection * vec4(vPosition, 1.0);',
+      '}',
+    ].join('\n');
+    const fragment = [
+      'precision mediump float;',
+      'varying vec3 vNormal; varying vec3 vPosition;',
+      'uniform float uEmphasis; uniform float uDim;',
+      'void main() {',
+      '  vec3 n = normalize(vNormal);',
+      '  vec3 eye = normalize(-vPosition);',
+      '  float key = max(dot(n, normalize(vec3(-0.55, 0.87, 0.72))), 0.0);',
+      '  float fill = max(dot(n, normalize(vec3(0.90, 0.14, 0.44))), 0.0);',
+      '  float specular = pow(max(dot(n, normalize(eye + vec3(-0.48, 0.70, 0.52))), 0.0), 13.0);',
+      '  float rim = pow(1.0 - max(dot(n, eye), 0.0), 2.4);',
+      '  float light = 0.46 + 0.53 * key + 0.15 * fill + 0.06 * specular + 0.045 * rim;',
+      '  vec3 material = mix(vec3(0.970, 0.966, 0.940), vec3(0.76, 0.98, 0.045), uEmphasis * (0.77 + rim * 0.23));',
+      '  gl_FragColor = vec4(mix(material * light, vec3(0.092, 0.10, 0.083) * (0.75 + key * 0.75), uDim), 1.0);',
+      '}',
+    ].join('\n');
+    const shadowVertex = [
+      'attribute vec2 aPoint; uniform vec2 uCenter; uniform vec2 uSize; varying vec2 vPoint;',
+      'void main() {',
+      '  vPoint = aPoint;',
+      '  gl_Position = vec4(uCenter + aPoint * uSize, 0.0, 1.0);',
+      '}',
+    ].join('\n');
+    const shadowFragment = [
+      'precision mediump float; varying vec2 vPoint;',
+      'void main() {',
+      '  float radius = dot(vPoint, vPoint);',
+      '  float alpha = (1.0 - smoothstep(0.03, 1.0, radius)) * 0.62;',
+      '  gl_FragColor = vec4(0.0, 0.0, 0.0, alpha);',
+      '}',
+    ].join('\n');
+
+    function createProgram(vertexSource, fragmentSource) {
+      const program = gl.createProgram();
+      const shaders = [[gl.VERTEX_SHADER, vertexSource], [gl.FRAGMENT_SHADER, fragmentSource]];
+      for (const [type, source] of shaders) {
+        const shader = gl.createShader(type);
+        gl.shaderSource(shader, source);
+        gl.compileShader(shader);
+        if (!gl.getShaderParameter(shader, gl.COMPILE_STATUS)) {
+          throw new Error(gl.getShaderInfoLog(shader));
+        }
+        gl.attachShader(program, shader);
+        gl.deleteShader(shader);
+      }
+      gl.linkProgram(program);
+      if (!gl.getProgramParameter(program, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(program));
+      return program;
+    }
+
+    function makeRoundedBox() {
+      const straight = halfSize - radius;
+      const edges = [
+        -halfSize, -halfSize + radius * 0.25, -halfSize + radius * 0.5,
+        -halfSize + radius * 0.75, -straight, straight,
+        halfSize - radius * 0.75, halfSize - radius * 0.5, halfSize - radius * 0.25, halfSize,
+      ];
+      // Each face uses a consistently wound grid. Project the vertices onto a rounded box.
+      const faces = [
+        [[1, 0, 0], [0, 0, -1], [0, 1, 0]],
+        [[-1, 0, 0], [0, 0, 1], [0, 1, 0]],
+        [[0, 1, 0], [1, 0, 0], [0, 0, -1]],
+        [[0, -1, 0], [1, 0, 0], [0, 0, 1]],
+        [[0, 0, 1], [1, 0, 0], [0, 1, 0]],
+        [[0, 0, -1], [-1, 0, 0], [0, 1, 0]],
+      ];
+      const vertices = [];
+      const indices = [];
+
+      for (const [normal, across, up] of faces) {
+        const first = vertices.length / 6;
+        for (const y of edges) {
+          for (const x of edges) {
+            const point = normal.map((value, axis) => value * halfSize + across[axis] * x + up[axis] * y);
+            const inner = point.map(value => Math.max(-straight, Math.min(straight, value)));
+            const direction = point.map((value, axis) => value - inner[axis]);
+            const length = Math.hypot(...direction);
+            const surfaceNormal = direction.map(value => value / length);
+            vertices.push(...inner.map((value, axis) => value + radius * surfaceNormal[axis]), ...surfaceNormal);
+          }
+        }
+        for (let row = 0; row < edges.length - 1; row++) {
+          for (let column = 0; column < edges.length - 1; column++) {
+            const a = first + row * edges.length + column;
+            const b = a + 1;
+            const c = a + edges.length;
+            const d = c + 1;
+            indices.push(a, b, c, b, d, c);
+          }
+        }
+      }
+
+      return { vertices: new Float32Array(vertices), indices: new Uint16Array(indices) };
+    }
+
+    let model;
+    let shadow;
+    try {
+      model = createProgram(vertex, fragment);
+      shadow = createProgram(shadowVertex, shadowFragment);
+    } catch (error) {
+      console.warn('3D scene is unavailable.', error);
+      onFallback?.();
+      return unavailable;
+    }
+
+    const uniforms = Object.fromEntries(
+      ['Projection', 'Rotation', 'Origin', 'View', 'Emphasis', 'Dim']
+        .map(name => [name, gl.getUniformLocation(model, 'u' + name)]),
+    );
+    const shadowCenter = gl.getUniformLocation(shadow, 'uCenter');
+    const shadowSize = gl.getUniformLocation(shadow, 'uSize');
+    const pointAttribute = gl.getAttribLocation(model, 'aPoint');
+    const normalAttribute = gl.getAttribLocation(model, 'aNormal');
+    const shadowAttribute = gl.getAttribLocation(shadow, 'aPoint');
+    const mesh = makeRoundedBox();
+    const modelBuffer = gl.createBuffer();
+    gl.bindBuffer(gl.ARRAY_BUFFER, modelBuffer);
+    gl.bufferData(gl.ARRAY_BUFFER, mesh.vertices, gl.STATIC_DRAW);
+    const indexBuffer = gl.createBuffer();
+    gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, indexBuffer);
+    gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, mesh.indices, gl.STATIC_DRAW);
+    const shadowBuffer = gl.createBuffer();
+    gl.bindBuffer(gl.ARRAY_BUFFER, shadowBuffer);
+    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
+
+    const clamp = (value, min, max) => Math.max(min, Math.min(max, value));
+    const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+    const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+    const minus = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
+    const rotate = (x, y, z) => [
+      rotation[0] * x + rotation[3] * y + rotation[6] * z,
+      rotation[1] * x + rotation[4] * y + rotation[7] * z,
+      rotation[2] * x + rotation[5] * y + rotation[8] * z,
+    ];
+    const unrotate = ([x, y, z]) => [
+      rotation[0] * x + rotation[1] * y + rotation[2] * z,
+      rotation[3] * x + rotation[4] * y + rotation[5] * z,
+      rotation[6] * x + rotation[7] * y + rotation[8] * z,
+    ];
+
+    function refreshGeometry() {
+      const sy = Math.sin(yaw);
+      const cy = Math.cos(yaw);
+      const sp = Math.sin(pitch);
+      const cp = Math.cos(pitch);
+      rotation.set([cy, sp * sy, -cp * sy, 0, cp, sp, sy, -sp * cy, cp * cy]);
+
+      for (const [index, corner] of corners.entries()) {
+        const expanded = emphasis[index];
+        const scale = 1 + expanded * 0.41;
+        const origin = rotate(corner[0] * scale, corner[1] * scale, corner[2] * scale);
+        // A piece chosen from the work list can start at the back of the assembly.
+        origin[2] += Math.max(0.08, 1.56 - origin[2]) * expanded * expanded;
+        pieces[index] = origin;
+      }
+    }
+
+    function draw(time) {
+      frame = 0;
+      if (lost) return;
+      const elapsed = lastTime ? clamp(time - lastTime, 0, 250) : 0;
+      lastTime = time;
+      idleTime += elapsed;
+      if (active === null && pointers.size === 0 && time >= rotateAfter) {
+        emitHover(null);
+        targetYaw += elapsed * 0.00017;
+      }
+      const ease = motion.matches ? 1 : 1 - Math.pow(0.86, elapsed / 16.67);
+      const move = (value, target) => Math.abs(value - target) < 0.0008 ? target : value + (target - value) * ease;
+      pitch = move(pitch, targetPitch);
+      yaw = move(yaw, targetYaw);
+      distance = move(distance, targetDistance);
+      for (let i = 0; i < corners.length; i++) {
+        emphasis[i] = move(emphasis[i], active === i ? 1 : active === null && hover === i ? 0.24 : 0);
+      }
+      refreshGeometry();
+
+      const selected = active === null ? null : pieces[active];
+      focusX = move(focusX, selected ? selected[0] * 0.44 : 0);
+      focusY = move(focusY, selected ? selected[1] * 0.42 : 0);
+      focusDistance = move(focusDistance, selected ? 0.34 : 0);
+      // Keep the separated piece and the remaining assembly in the narrower detail view.
+      focal = baseFocal * (1 - focusDistance * 0.48);
+      projection[0] = 2 * focal / width;
+      projection[5] = 2 * focal / height;
+      const floatY = motion.matches ? 0 : Math.sin(idleTime / 1170) * 0.045;
+      viewOffset = [-focusX, floatY - focusY, -distance + focusDistance];
+
+      gl.viewport(0, 0, canvas.width, canvas.height);
+      gl.clearColor(0, 0, 0, 0);
+      gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+      gl.disable(gl.DEPTH_TEST);
+      gl.disable(gl.CULL_FACE);
+      gl.useProgram(shadow);
+      gl.bindBuffer(gl.ARRAY_BUFFER, shadowBuffer);
+      gl.enableVertexAttribArray(shadowAttribute);
+      gl.vertexAttribPointer(shadowAttribute, 2, gl.FLOAT, false, 0, 0);
+      const screenScale = focal / distance;
+      gl.uniform2f(shadowCenter, -focusX * screenScale / width, (-1.81 - focusY) * screenScale * 2 / height);
+      gl.uniform2f(shadowSize, 2.38 * screenScale * 2 / width, 0.43 * screenScale * 2 / height);
+      gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+      gl.disableVertexAttribArray(shadowAttribute);
+
+      gl.enable(gl.DEPTH_TEST);
+      gl.enable(gl.CULL_FACE);
+      gl.useProgram(model);
+      gl.bindBuffer(gl.ARRAY_BUFFER, modelBuffer);
+      gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, indexBuffer);
+      gl.enableVertexAttribArray(pointAttribute);
+      gl.enableVertexAttribArray(normalAttribute);
+      gl.vertexAttribPointer(pointAttribute, 3, gl.FLOAT, false, 24, 0);
+      gl.vertexAttribPointer(normalAttribute, 3, gl.FLOAT, false, 24, 12);
+      gl.uniformMatrix4fv(uniforms.Projection, false, projection);
+      gl.uniformMatrix3fv(uniforms.Rotation, false, rotation);
+      gl.uniform3fv(uniforms.View, viewOffset);
+
+      for (const [index, origin] of pieces.entries()) {
+        gl.uniform3fv(uniforms.Origin, origin);
+        gl.uniform1f(uniforms.Emphasis, emphasis[index] * (active === index ? 0.91 : 2.45));
+        gl.uniform1f(uniforms.Dim, active !== null && active !== index ? emphasis[active] * 0.81 : 0);
+        gl.drawElements(gl.TRIANGLES, mesh.indices.length, gl.UNSIGNED_SHORT, 0);
+      }
+      gl.disableVertexAttribArray(pointAttribute);
+      gl.disableVertexAttribArray(normalAttribute);
+
+      // Idle rotation continues even when floating and easing are reduced.
+      if (active === null || !motion.matches) schedule();
+    }
+
+    function schedule() {
+      if (!frame && !lost) frame = requestAnimationFrame(draw);
+    }
+
+    function resize() {
+      const rect = canvas.getBoundingClientRect();
+      width = Math.max(1, rect.width);
+      height = Math.max(1, rect.height);
+      baseFocal = Math.min(height, width * 1.12) / (2 * tangent);
+      const pixelRatio = Math.min(window.devicePixelRatio || 1, 2);
+      const nextWidth = Math.max(1, Math.round(width * pixelRatio));
+      const nextHeight = Math.max(1, Math.round(height * pixelRatio));
+      if (canvas.width !== nextWidth) canvas.width = nextWidth;
+      if (canvas.height !== nextHeight) canvas.height = nextHeight;
+      schedule();
+    }
+
+    function hitsBox(origin, direction) {
+      let start = 0;
+      let end = Infinity;
+      for (let axis = 0; axis < 3; axis++) {
+        if (Math.abs(direction[axis]) < 0.00001) {
+          if (Math.abs(origin[axis]) > halfSize) return false;
+          continue;
+        }
+        const a = (-halfSize - origin[axis]) / direction[axis];
+        const b = (halfSize - origin[axis]) / direction[axis];
+        start = Math.max(start, Math.min(a, b));
+        end = Math.min(end, Math.max(a, b));
+        if (end < start) return false;
+      }
+      return true;
+    }
+
+    function hitTest({ x, y }) {
+      const direction = unrotate([(x - width / 2) / focal, (height / 2 - y) / focal, -1]);
+      let closest = Infinity;
+      let result = null;
+      for (const [index, piece] of pieces.entries()) {
+        const origin = unrotate(viewOffset.map((value, axis) => -value - piece[axis]));
+        if (!hitsBox(origin, direction)) continue;
+
+        // Use the rendered triangles for picking, so the seams and bevels remain real gaps.
+        const { vertices, indices } = mesh;
+        for (let i = 0; i < indices.length; i += 3) {
+          const a = vertices.subarray(indices[i] * 6, indices[i] * 6 + 3);
+          const b = minus(vertices.subarray(indices[i + 1] * 6, indices[i + 1] * 6 + 3), a);
+          const c = minus(vertices.subarray(indices[i + 2] * 6, indices[i + 2] * 6 + 3), a);
+          const p = cross(direction, c);
+          const determinant = dot(b, p);
+          if (determinant < 0.00001) continue;
+          const t = minus(origin, a);
+          const u = dot(t, p) / determinant;
+          if (u < 0 || u > 1) continue;
+          const q = cross(t, b);
+          const v = dot(direction, q) / determinant;
+          if (v < 0 || u + v > 1) continue;
+          const depth = dot(c, q) / determinant;
+          if (depth > 0 && depth < closest) {
+            closest = depth;
+            result = index;
+          }
+        }
+      }
+      return result;
+    }
+
+    function delayRotation() {
+      rotateAfter = performance.now() + rotationIdleDelay;
+    }
+
+    function emitHover(index, position = null) {
+      if (index === hover && index === null) return;
+      if (index !== null) delayRotation();
+      hover = index;
+      canvas.style.cursor = index === null ? '' : 'pointer';
+      onHover?.(index, index === null ? null : position);
+      schedule();
+    }
+
+    function relativePoint(event) {
+      const rect = canvas.getBoundingClientRect();
+      return { x: event.clientX - rect.left, y: event.clientY - rect.top };
+    }
+
+    function updateHover(event) {
+      if (event.pointerType !== 'mouse' || active !== null) return;
+      pointerPosition = event;
+      const position = relativePoint(event);
+      let next = hitTest(position);
+      // Preserve the hover through the small movement caused by lifting a piece.
+      if (next === null && hover !== null) {
+        const piece = pieces[hover];
+        const origin = unrotate(viewOffset.map((value, axis) => -value - piece[axis]));
+        const direction = unrotate([(position.x - width / 2) / focal, (height / 2 - position.y) / focal, -1]);
+        if (hitsBox(origin, direction)) next = hover;
+      }
+      emitHover(next, position);
+    }
+
+    function pinchDistance() {
+      const [first, second] = pointers.values();
+      return Math.hypot(first.x - second.x, first.y - second.y);
+    }
+
+    function zoom(multiplier) {
+      targetDistance = clamp(targetDistance * multiplier, 5.05, 15);
+      schedule();
+    }
+
+    canvas.addEventListener('pointerdown', event => {
+      if (event.button !== 0 || pointers.size >= 2) return;
+      const position = relativePoint(event);
+      if (!pointers.size) {
+        dragStart = position;
+        dragged = false;
+      } else {
+        dragged = true;
+      }
+      pointers.set(event.pointerId, position);
+      canvas.setPointerCapture(event.pointerId);
+      emitHover(null);
+      canvas.style.cursor = 'grabbing';
+    });
+
+    canvas.addEventListener('pointermove', event => {
+      const previous = pointers.get(event.pointerId);
+      if (!previous) {
+        if (!pointers.size) updateHover(event);
+        return;
+      }
+      const position = relativePoint(event);
+      if (pointers.size === 2) {
+        const before = pinchDistance();
+        pointers.set(event.pointerId, position);
+        const after = pinchDistance();
+        if (before > 4 && after > 4) zoom(before / after);
+        return;
+      }
+      pointers.set(event.pointerId, position);
+      dragged ||= Math.hypot(position.x - dragStart.x, position.y - dragStart.y) > 5;
+      if (!dragged) return;
+      targetYaw += (position.x - previous.x) * 0.0105;
+      targetPitch += (position.y - previous.y) * 0.0105;
+      schedule();
+    });
+
+    function finishPointer(event) {
+      if (!pointers.delete(event.pointerId) || pointers.size) return;
+      delayRotation();
+      canvas.style.cursor = '';
+      if (!dragged && event.type === 'pointerup') {
+        const index = hitTest(relativePoint(event));
+        if (index !== null) onSelect?.(index);
+      }
+      if (event.type === 'pointerup') updateHover(event);
+    }
+
+    canvas.addEventListener('pointerup', finishPointer);
+    canvas.addEventListener('pointercancel', finishPointer);
+    canvas.addEventListener('lostpointercapture', finishPointer);
+    canvas.addEventListener('pointerleave', () => {
+      pointerPosition = null;
+      emitHover(null);
+    });
+    canvas.addEventListener('wheel', event => {
+      if (event.ctrlKey || event.metaKey) return;
+      const position = relativePoint(event);
+      const sceneRadius = 1.75 * focal / distance;
+      if (active === null && Math.hypot(position.x - width / 2, position.y - height / 2) > sceneRadius) return;
+      event.preventDefault();
+      const delta = event.deltaY * (event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? height : 1);
+      delayRotation();
+      zoom(Math.exp(clamp(delta * 0.00115, -0.28, 0.28)));
+    }, { passive: false });
+
+    canvas.addEventListener('keydown', event => {
+      switch (event.key) {
+        case 'ArrowLeft': targetYaw -= 0.23; break;
+        case 'ArrowRight': targetYaw += 0.23; break;
+        case 'ArrowUp': targetPitch -= 0.23; break;
+        case 'ArrowDown': targetPitch += 0.23; break;
+        case '+':
+        case '=': zoom(0.91); break;
+        case '-': zoom(1.10); break;
+        case 'Home': reset(); break;
+        default: return;
+      }
+      event.preventDefault();
+      delayRotation();
+      schedule();
+    });
+
+    canvas.addEventListener('webglcontextlost', () => {
+      lost = true;
+      cancelAnimationFrame(frame);
+      onFallback?.();
+    });
+    new ResizeObserver(resize).observe(canvas);
+    window.addEventListener('resize', resize);
+    motion.addEventListener('change', schedule);
+
+    function select(index) {
+      delayRotation();
+      active = index;
+      emitHover(null);
+      if (active === null && pointerPosition) updateHover(pointerPosition);
+      schedule();
+    }
+
+    function reset() {
+      delayRotation();
+      active = null;
+      emitHover(null);
+      targetPitch = pitch + Math.atan2(Math.sin(initialPitch - pitch), Math.cos(initialPitch - pitch));
+      targetYaw = yaw + Math.atan2(Math.sin(initialYaw - yaw), Math.cos(initialYaw - yaw));
+      targetDistance = initialDistance;
+      schedule();
+    }
+
+    resize();
+    return { select, reset, resize };
+  }
+  </script>
+  <script>
+  "use strict";
+  const art = {
+    adPlane: { src: "assets/ad-plane.png", caption: "飞机海报", alt: "一个孩子驾驶以 AD 钙奶瓶为主体的飞机，飞过星星与云朵", poster: true },
+    adRocket: { src: "assets/ad-rocket.webp", caption: "火箭海报", alt: "一个孩子坐在奶瓶火箭的驾驶舱里，火箭喷着火焰飞向右上方", poster: true },
+    adCar: { src: "assets/ad-car.png", caption: "汽车海报", alt: "一个孩子驾驶以 AD 钙奶瓶为车壳的白色汽车，沿红色道路前进", poster: true },
+    plantMagnolia: { src: "assets/plant-magnolia.webp", caption: "白兰海报", alt: "薄荷绿背景上的晶莹白兰，花心泛金，花瓣边缘挂着露珠", poster: true },
+    plantIris: { src: "assets/plant-iris.webp", caption: "白鸢尾海报", alt: "浅蓝背景上的白鸢尾，透明花瓣上有水珠与泡沫", poster: true },
+    plantRose: { src: "assets/plant-rose.webp", caption: "玫瑰海报", alt: "柔粉背景上的玫瑰，半透明花瓣层叠，边缘缀着水珠", poster: true },
+    silverCover: { src: "assets/silver-cover.webp", caption: "原版界面演示 · 购物车与订单样机", alt: "银发严选的多个手机界面样机，展示购物车与订单等操作" },
+    silverScreens: { src: "assets/silver-screens.webp", caption: "原版界面 · 个人中心、首页、商品分类、AI 助手", alt: "原版银发严选的四个移动端页面并排展示" },
+    silverSettings: { src: "assets/silver-settings.webp", caption: "原版界面 · 适老化设置与本地服务", alt: "两个手机样机，大字、高对比度和语音播报开关与本地服务入口" },
+    silverBoardA: { src: "assets/silver-board-a.webp", caption: "设计说明、用户画像与旅程图", alt: "包含设计说明、架构图、低保真稿、用户旅程图和角色三视图的原展板", board: true },
+    silverBoardB: { src: "assets/silver-board-b.webp", caption: "设计定位、界面与图标", alt: "包含设计定位、四种重点界面、图标组和高保真界面的原展板", board: true },
+    silverBoardC: { src: "assets/silver-board-c.webp", caption: "页面效果与样机", alt: "包含界面样机及购物、支付和物流等页面的原展板", board: true },
+    silverOats: { src: "assets/silver-oats.webp" },
+    silverSesame: { src: "assets/silver-sesame.webp" },
+    silverQR: { src: "assets/silver-qr.png", caption: "即时设计分享二维码", alt: "扫码打开银发严选原型分享页", qr: true },
+    bookA: {
+      src: "assets/book-a.webp", caption: "A 面 · 约定、守候、同行",
+      alt: "折叠故事书 A 面的三组插画横跨折线，连成六格长卷", spread: true
+    },
+    bookB: {
+      src: "assets/book-b.webp", caption: "B 面 · 封面与人物介绍",
+      alt: "折叠故事书 B 面完整展开，呈现书封、人物与补充文字", spread: true
+    },
+    bookModel: {
+      src: "assets/book-model.webp", caption: "折叠故事书 · 结构数字样机",
+      alt: "同一张样机图展示故事书完全展开和收拢后的两种形态"
+    },
+    poster: {
+      src: "assets/poster.webp", caption: "《留守》· 电影概念海报",
+      alt: "朱红色折面包住山水与人物的《留守》海报"
+    },
+    withdrawal: {
+      src: "assets/withdrawal.webp", caption: "成片原帧 · 并肩撤离",
+      alt: "夜色里，两名战士相互搀扶，沿林间小路远去"
+    },
+    clothReturn: {
+      src: "assets/cloth-return.webp", caption: "成片原帧 · 阿远自己理布",
+      alt: "后段镜头中，阿远的手又回到领口的红布上"
+    },
+    clothReference: {
+      src: "assets/cloth-reference.webp", caption: "前期构图参考 · 老程的视角",
+      alt: "前期参考图中，双手从画面下方伸向阿远领口的红布"
+    },
+    clothFrame: {
+      src: "assets/cloth-frame.webp", caption: "成片原帧 · 理正红布",
+      alt: "成片中，阿远低头看着老程的双手为他理正红布小结"
+    },
+    fox: {
+      src: "assets/fox.webp", caption: "狐狸与营火 · 卡通渲染",
+      alt: "蓝绿色树林中，红狐狸坐在篝火旁，前景布满红蘑菇"
+    },
+    carriage: {
+      src: "assets/carriage.webp", caption: "地铁车厢 · 写实场景",
+      alt: "斜照的阳光穿过车窗，三角吊环沿着空车厢延伸"
+    },
+    character: {
+      src: "assets/character.webp", caption: "汉堡角色 · Q 版建模",
+      alt: "戴蝴蝶结的汉堡角色和举起双手、戴厨师帽的角色并排站立"
+    },
+    diner: {
+      src: "assets/diner.webp", caption: "汉堡店 · Q 版建筑",
+      alt: "汉堡店两侧立着绿树，屋顶放着放大的汉堡和饮料模型"
+    },
+    corridor: {
+      src: "assets/corridor.webp", caption: "酒店走廊 · 氛围渲染",
+      alt: "昏暗的酒店走廊里，两侧的木门和几束暖光通向远处"
+    },
+    knight: {
+      src: "assets/knight.webp", caption: "《空洞骑士》· 同人渲染练习",
+      alt: "蓝色发光枝叶之间，白色双角面具的小骑士站在岩石上"
+    }
+  };
+
+  const projects = [
+    {
+      name: "娃哈哈 AD 钙奶系列海报",
+      indexName: "娃哈哈 AD 钙奶海报",
+      category: "广告设计 / 系列海报",
+      description: "围绕「小小的 AD 钙，大大的梦」，把奶瓶融入飞机、火箭和汽车三种造型。三张海报都沿用红绿配色和立体字。",
+      sections: [{ images: [art.adPlane, art.adRocket, art.adCar] }]
+    },
+    {
+      name: "预留拼块",
+      indexName: "预留拼块",
+      category: "待补充作品",
+      description: "此拼块为后续作品保留。",
+      reserved: true
+    },
+    {
+      name: "国风萌趣收藏品展示海报",
+      indexName: "海报与平面",
+      category: "海报 / 平面",
+      description: "以国风收藏品展示为主题。海报原稿与构图说明待补充。"
+    },
+    {
+      name: "Blender 三维渲染作品集",
+      indexName: "3D 与产品",
+      category: "建模 / 渲染",
+      description: "同样从一个三维场景出发，狐狸篝火用冷色树林衬出橙色火光，地铁车厢靠窗光拉开纵深。六张练习涵盖场景、角色和建筑。",
+      cover: art.fox,
+      sections: [
+        { title: "室内的两种光线", images: [art.carriage, art.corridor] },
+        { title: "角色与建筑", images: [art.character, art.diner, art.knight] }
+      ]
+    },
+    {
+      name: "火种·一九二七",
+      indexName: "火种·一九二七",
+      category: "毕业设计 / 动画与文创",
+      description: "以 1927 年三河坝战役为背景，短片通过虚构人物阿远与老程，交叉讲述留守与撤离。老程替阿远理正领口的一块红布，成为阿远记住这份照顾的线索。",
+      cover: art.withdrawal,
+      film: { parts: ["assets/fireseed-1927-part-1.bin", "assets/fireseed-1927-part-2.bin"], title: "火种·一九二七", label: "观看完整短片 · 10:50" },
+      sections: [
+        {
+          title: "红布上的三次动作",
+          text: "老程替阿远理正红布，阿远后来伸手轻触它，最后自己把它理好。第一次整理用老程的视角，观众看见双手从下方入画，也看见阿远的目光落在手上。这个视角把两个人的关系交代在手势和眼神里。",
+          note: "文字分镜 A04 节选　“老程抽出被夹的原红布，理正原有小结”",
+          images: [art.clothReference, art.clothFrame],
+          clipStart: 57,
+          clipLabel: "从 00:57 看老程理布"
+        },
+        {
+          title: "同一块红布，换了一双手",
+          text: "到了片尾，阿远自己伸手理了理红布。把这几秒与开头连起来看，老程的照顾又在阿远的动作里出现了一次。",
+          images: [art.clothReturn],
+          clipStart: 596,
+          clipLabel: "从 09:56 看片尾呼应"
+        },
+        {
+          title: "从银幕到纸面",
+          text: "在《留守》海报上，红布的折痕被放大成一块朱红色面，包住人物与山水。故事书沿用折布形状作书封，纸张展开后，六格连成一条可以顺着读下去的画面。",
+          images: [art.poster, art.bookModel]
+        },
+        {
+          title: "折叠故事书 · A 面",
+          text: "双面手风琴折故事书用三组插画串起短片里的约定、守候与同行。展开稿宽 750 毫米、高 150 毫米，五道折线分出六格，每格宽 125 毫米。A 面每组插画跨两格，可以逐格读一个动作，也可以全展开按顺序看完。",
+          images: [art.bookA]
+        },
+        {
+          title: "折叠故事书 · B 面",
+          text: "B 面放置封面、人物介绍和补充文字。收拢后先看到书封，展开后再对照人物与故事。",
+          images: [art.bookB]
+        },
+        {
+          title: "我的分工与 AI 的使用",
+          text: "我编写剧本、拆分镜头，用参考图固定人物的外貌和站位。AI 生成图像和视频素材后，我逐镜检查手势、道具与运动方向能否接上，再剪辑画面，编排声音与字幕。"
+        }
+      ]
+    },
+    {
+      name: "《教父》视听语言分析",
+      indexName: "影像研究",
+      category: "创意实验 / 影像研究",
+      description: "镜头、构图与声音的分析案例待补充。"
+    },
+    {
+      name: "银发严选",
+      indexName: "银发严选",
+      category: "UI 设计 / 适老化电商",
+      description: "面向长辈的移动端购物界面设计。原稿覆盖商品查找、下单、订单物流和适老化设置，也包含 AI 助手与家人协助入口。",
+      cover: art.silverCover,
+      film: { src: "assets/silver-showcase.mp4", title: "银发严选 · 界面演示", label: "观看界面演示 · 1:27" },
+      sections: [
+        {
+          title: "适老化改版演示",
+          text: "把大字模式从个人页提前到找商品的入口。搜索结果用单列呈现，确认前在同一页核对商品、数量与总价，也能返回修改。",
+          demo: true
+        },
+        {
+          title: "原稿里的购物与设置",
+          text: "首页集合搜索、推荐和服务入口，设置页提供大字、高对比度和语音播报选项。另有订单和物流页面，供用户查看购买进度。",
+          images: [art.silverScreens, art.silverSettings]
+        },
+        {
+          title: "原始设计展板",
+          images: [art.silverBoardA, art.silverBoardB, art.silverBoardC]
+        },
+        {
+          title: "即时设计原型",
+          text: "可使用原稿附带的二维码或分享链接打开即时设计。",
+          images: [art.silverQR],
+          externalUrl: "https://js.design/v?i=vdUDJ3&p=ZtuavaO3ui&mode=design"
+        }
+      ]
+    },
+    {
+      name: "超能植净系列海报",
+      indexName: "超能植净海报",
+      category: "广告设计 / 系列海报",
+      description: "白兰、白鸢尾和玫瑰分别以薄荷绿、清透蓝和柔粉为主色。三张海报都用半透明花瓣与水珠表现花的质感，并沿用同一套品牌排版。",
+      sections: [{ images: [art.plantMagnolia, art.plantIris, art.plantRose] }]
+    }
+  ];
+
+  const $ = (id) => document.getElementById(id);
+  const canvas = $("scene");
+  const panel = $("piece-panel");
+  const listDialog = $("list-dialog");
+  const infoDialog = $("info-dialog");
+  const mediaDialog = $("media-dialog");
+  const player = $("film-player");
+  const tooltip = $("hover-label");
+  const listButton = $("show-list");
+  const indexItems = $("index-items");
+  const closePieceButton = $("close-piece");
+  const status = $("scene-status");
+  const footerState = $("footer-state");
+  let highlightedRow = null;
+  let returnFocus = null;
+  let scene = null;
+
+  function numberFor(index) {
+    return String(index + 1).padStart(2, "0");
+  }
+
+  function mountSilverDemo(container) {
+    const template = document.getElementById('silver-demo-template');
+    container.replaceChildren(template.content.cloneNode(true));
+    const demo = container.querySelector('.silver-demo');
+    const query = demo.querySelector('#silver-query');
+    const list = demo.querySelector('[data-products]');
+    const resultsStatus = demo.querySelector('[data-results-status]');
+    const panels = demo.querySelectorAll('[data-panel]');
+    const products = [
+      { name: '核桃燕麦粉', size: '300 克 / 罐', price: 69, thumbnail: art.silverOats?.src },
+      { name: '黑芝麻核桃粉', size: '350 克 / 罐', price: 56, thumbnail: art.silverSesame?.src },
+    ];
+    const getAction = (name) => demo.querySelector('[data-action="' + name + '"]');
+    const quantityControls = { decrease: getAction('decrease'), increase: getAction('increase') };
+    const maxQuantity = 9;
+    let selected;
+    let quantity;
+    let selectedButton;
+
+    function showPanel(name, moveFocus = true) {
+      for (const panel of panels) {
+        panel.hidden = panel.dataset.panel !== name;
+        if (!panel.hidden && moveFocus) panel.querySelector('h4').focus();
+      }
+    }
+
+    function updateOrder() {
+      demo.querySelector('[data-order-count]').textContent = quantity;
+      demo.querySelector('[data-order-total]').textContent = selected.price * quantity + ' 元';
+      quantityControls.decrease.disabled = quantity <= 1;
+      quantityControls.increase.disabled = quantity >= maxQuantity;
+    }
+
+    function openOrder(product, button) {
+      selected = product;
+      selectedButton = button;
+      quantity = 1;
+      demo.querySelector('[data-order-name]').textContent = selected.name;
+      demo.querySelector('[data-order-size]').textContent = selected.size;
+      showPanel('confirm');
+      updateOrder();
+    }
+
+    function showResults() {
+      const term = query.value.trim();
+      const results = products.filter(product => product.name.includes(term));
+      list.replaceChildren();
+      for (const product of results) {
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.className = 'silver-product';
+        if (product.thumbnail) {
+          const image = document.createElement('img');
+          image.src = product.thumbnail;
+          image.alt = '';
+          button.append(image);
+        }
+        const info = document.createElement('span');
+        info.className = 'silver-product-info';
+        const name = document.createElement('strong');
+        name.textContent = product.name;
+        const size = document.createElement('span');
+        size.textContent = product.size;
+        const price = document.createElement('strong');
+        price.className = 'silver-price';
+        price.textContent = product.price + ' 元';
+        const open = document.createElement('span');
+        open.className = 'silver-open';
+        open.textContent = '查看';
+        info.append(name, size, price);
+        button.append(info, open);
+        button.addEventListener('click', () => openOrder(product, button));
+        list.append(button);
+      }
+      resultsStatus.textContent = results.length
+        ? '找到 ' + results.length + ' 件商品'
+        : '没有找到匹配商品，可以换个关键词或查看全部商品。';
+    }
+
+    demo.querySelector('.silver-search').addEventListener('submit', event => {
+      event.preventDefault();
+      showResults();
+    });
+    for (const shortcut of demo.querySelectorAll('[data-query]')) {
+      shortcut.addEventListener('click', () => {
+        query.value = shortcut.dataset.query;
+        showResults();
+      });
+    }
+
+    const fontToggle = getAction('font');
+    fontToggle.addEventListener('click', () => {
+      const large = demo.classList.toggle('is-large');
+      fontToggle.setAttribute('aria-pressed', String(large));
+    });
+    quantityControls.decrease.addEventListener('click', () => {
+      quantity -= 1;
+      updateOrder();
+      if (quantityControls.decrease.disabled) quantityControls.increase.focus({ preventScroll: true });
+    });
+    quantityControls.increase.addEventListener('click', () => {
+      quantity += 1;
+      updateOrder();
+      if (quantityControls.increase.disabled) quantityControls.decrease.focus({ preventScroll: true });
+    });
+    getAction('back').addEventListener('click', () => {
+      showPanel('search', false);
+      selectedButton.focus();
+    });
+    getAction('confirm').addEventListener('click', () => {
+      demo.querySelector('[data-order-receipt]').textContent =
+        selected.name + ' × ' + quantity + '，合计 ' + selected.price * quantity + ' 元。';
+      showPanel('done');
+    });
+    getAction('restart').addEventListener('click', () => {
+      query.value = '';
+      selected = null;
+      selectedButton = null;
+      showResults();
+      showPanel('search');
+    });
+    showResults();
+  }
+
+  function openArtwork(artwork) {
+    const image = $("large-image");
+    image.src = artwork.src;
+    image.alt = artwork.alt;
+    image.classList.toggle("spread", !!artwork.spread);
+    image.classList.toggle("board", !!artwork.board);
+    image.classList.toggle("poster", !!artwork.poster);
+    image.classList.toggle("case-qr", !!artwork.qr);
+    image.classList.remove("zoomed");
+    const viewport = $("media-viewport");
+    const zoom = $("zoom-board");
+    zoom.hidden = !(artwork.board || artwork.poster);
+    zoom.textContent = artwork.poster ? "放大海报" : "放大展板";
+    zoom.setAttribute("aria-pressed", "false");
+    if (artwork.spread || artwork.board || artwork.poster) viewport.tabIndex = 0;
+    else viewport.removeAttribute("tabindex");
+    $("media-heading").textContent = artwork.caption;
+    viewport.hidden = false;
+    mediaDialog.showModal();
+    viewport.scrollTo(0, 0);
+    if (artwork.spread && viewport.scrollWidth > viewport.clientWidth) {
+      $("media-hint").textContent = "左右滑动可阅读整幅展开稿。";
+      $("media-hint").hidden = false;
+    }
+  }
+
+  $("zoom-board").addEventListener("click", () => {
+    const zoom = $("zoom-board");
+    const image = $("large-image");
+    const expanded = image.classList.toggle("zoomed");
+    const poster = image.classList.contains("poster");
+    zoom.setAttribute("aria-pressed", String(expanded));
+    zoom.textContent = poster ? (expanded ? "查看全图" : "放大海报") : (expanded ? "恢复宽度" : "放大展板");
+    $("media-hint").textContent = "横向和纵向滑动可查看细节。";
+    $("media-hint").hidden = !expanded;
+    if (!expanded) $("media-viewport").scrollTo(0, 0);
+  });
+
+  function makeFigure(artwork, film = null) {
+    const figure = document.createElement("figure");
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "case-photo";
+    button.setAttribute("aria-haspopup", "dialog");
+    if (film) {
+      button.classList.add("film-cover");
+      button.setAttribute("aria-label", film.label);
+      button.addEventListener("click", () => openFilm(film, artwork.src));
+    } else {
+      button.setAttribute("aria-label", "放大查看" + artwork.caption);
+      button.addEventListener("click", () => openArtwork(artwork));
+    }
+    const image = document.createElement("img");
+    image.alt = artwork.alt;
+    image.src = artwork.src;
+    image.classList.toggle("case-qr", !!artwork.qr);
+    const caption = document.createElement("figcaption");
+    caption.textContent = artwork.caption;
+    button.append(image);
+    figure.append(button, caption);
+    return figure;
+  }
+
+  function renderCase(project) {
+    const cover = $("case-cover");
+    cover.replaceChildren();
+    cover.hidden = !project.cover;
+    if (project.cover) cover.append(makeFigure(project.cover, project.film));
+    const contents = $("case-sections");
+    contents.replaceChildren();
+    for (const item of project.sections || []) {
+      const section = document.createElement(item.title ? "section" : "div");
+      section.className = "case-section";
+      if (item.title) {
+        const title = document.createElement("h3");
+        title.textContent = item.title;
+        section.append(title);
+      }
+      if (item.text) {
+        const description = document.createElement("p");
+        description.textContent = item.text;
+        section.append(description);
+      }
+      if (item.demo) {
+        section.classList.add("silver-iteration");
+        const demo = document.createElement("div");
+        demo.className = "silver-demo-slot";
+        section.append(demo);
+        mountSilverDemo(demo);
+      }
+      if (item.note) {
+        const note = document.createElement("blockquote");
+        note.textContent = item.note;
+        section.append(note);
+      }
+      if (item.images) {
+        const gallery = document.createElement("div");
+        gallery.className = "case-gallery";
+        if (item.images.every(image => image.board)) gallery.classList.add("board-gallery");
+        if (item.images.every(image => image.poster)) gallery.classList.add("poster-gallery");
+        gallery.append(...item.images.map(artwork => makeFigure(artwork)));
+        section.append(gallery);
+      }
+      if (item.externalUrl) {
+        const link = document.createElement("a");
+        link.className = "case-action";
+        link.textContent = "在即时设计中打开";
+        link.href = item.externalUrl;
+        link.target = "_blank";
+        link.rel = "noopener noreferrer";
+        section.append(link);
+      }
+      if (item.clipStart !== undefined) {
+        const playScene = document.createElement("button");
+        playScene.type = "button";
+        playScene.className = "case-action";
+        playScene.setAttribute("aria-haspopup", "dialog");
+        playScene.textContent = item.clipLabel;
+        playScene.addEventListener("click", () => openFilm(project.film, project.cover.src, item.clipStart));
+        section.append(playScene);
+      }
+      contents.append(section);
+    }
+  }
+
+  let filmUrl = null;
+  let filmLoad = null;
+  async function openFilm(film, poster, startAt = 0) {
+    const hint = $("media-hint");
+    const controller = new AbortController();
+    filmLoad = controller;
+    $("media-heading").textContent = film.title;
+    mediaDialog.showModal();
+
+    try {
+      let src = film.src;
+      if (film.parts) {
+        hint.textContent = "正在加载短片，首次播放可能需要一点时间。";
+        hint.hidden = false;
+        const chunks = await Promise.all(film.parts.map(async (part) => {
+          const response = await fetch(part, { signal: controller.signal });
+          if (!response.ok) throw new Error("短片加载失败");
+          return response.arrayBuffer();
+        }));
+        if (filmLoad !== controller || !mediaDialog.open) return;
+        filmUrl = URL.createObjectURL(new Blob(chunks, { type: "video/mp4" }));
+        src = filmUrl;
+      }
+
+      hint.textContent = "正在打开视频播放器…";
+      hint.hidden = false;
+      player.setAttribute("aria-label", film.title + "视频");
+      player.poster = poster;
+      player.hidden = false;
+      player.onloadedmetadata = () => { if (startAt > 0) player.currentTime = startAt; };
+      player.oncanplay = () => { hint.hidden = true; };
+      player.src = src;
+      await player.play();
+    } catch (error) {
+      if (filmLoad !== controller || !mediaDialog.open) return;
+      if (error.name === "NotAllowedError") {
+        player.oncanplay = null;
+        player.onplay = () => { hint.hidden = true; };
+        hint.textContent = "点击播放器上的播放键观看短片。";
+      } else {
+        controller.abort();
+        hint.textContent = "视频暂时无法播放。请关闭预览后重试。";
+      }
+      hint.hidden = false;
+    }
+  }
+  player.addEventListener("error", () => {
+    if (!mediaDialog.open || player.hidden) return;
+    $("media-hint").textContent = "视频暂时无法播放。请关闭预览后重试。";
+    $("media-hint").hidden = false;
+  });
+  mediaDialog.addEventListener("close", () => {
+    filmLoad?.abort();
+    filmLoad = null;
+    player.onloadedmetadata = null;
+    player.oncanplay = null;
+    player.onplay = null;
+    if (player.hasAttribute("src")) {
+      player.pause();
+      player.removeAttribute("src");
+      player.removeAttribute("poster");
+      player.load();
+    }
+    if (filmUrl) {
+      URL.revokeObjectURL(filmUrl);
+      filmUrl = null;
+    }
+    player.hidden = true;
+    $("large-image").removeAttribute("src");
+    $("zoom-board").hidden = true;
+    $("media-viewport").hidden = true;
+    $("media-hint").hidden = true;
+  });
+
+  function showHover(index, point) {
+    if (highlightedRow) highlightedRow.classList.remove("is-hovered");
+    highlightedRow = index === null ? null : indexItems.children[index];
+    canvas.classList.toggle("over-piece", index !== null);
+    if (highlightedRow) highlightedRow.classList.add("is-hovered");
+    tooltip.hidden = index === null || !point || panel.open || listDialog.open || infoDialog.open;
+    if (tooltip.hidden) return;
+    tooltip.firstElementChild.textContent = numberFor(index);
+    tooltip.lastElementChild.textContent = projects[index].name;
+    const field = $("field");
+    const left = Math.max(5, Math.min(point.x + 15, field.clientWidth - tooltip.offsetWidth - 5));
+    const below = point.y + 20;
+    const top = below + tooltip.offsetHeight < field.clientHeight ? below : point.y - tooltip.offsetHeight - 9;
+    tooltip.style.left = left + "px";
+    tooltip.style.top = Math.max(5, top) + "px";
+  }
+
+  function openPiece(index, origin = listButton) {
+    const project = projects[index];
+    if (!project) return;
+    if (!panel.open) returnFocus = origin;
+    showHover(null, null);
+    $("piece-meta").textContent = "PIECE " + numberFor(index) + " / " + project.category;
+    $("piece-heading").textContent = project.name;
+    $("piece-description").textContent = project.description;
+    renderCase(project);
+    if (!panel.open) panel.showModal();
+    panel.scrollTop = 0;
+    scene?.select(index);
+    closePieceButton.focus({ preventScroll: true });
+  }
+
+  panel.addEventListener("close", () => {
+    scene?.select(null);
+    const target = returnFocus?.getClientRects().length ? returnFocus : listButton;
+    target.focus({ preventScroll: true });
+    returnFocus = null;
+  });
+
+  projects.forEach((project, index) => {
+    const row = document.createElement("button");
+    row.type = "button";
+    row.className = project.reserved ? "piece-row is-reserved" : "piece-row";
+    row.setAttribute("aria-controls", "piece-panel");
+    row.setAttribute("aria-haspopup", "dialog");
+    const number = document.createElement("span");
+    number.className = "piece-number";
+    number.textContent = numberFor(index);
+    const title = document.createElement("span");
+    title.textContent = project.indexName;
+    row.append(number, title);
+    row.addEventListener("click", () => openPiece(index, row));
+    indexItems.append(row);
+
+    const card = document.createElement("button");
+    card.type = "button";
+    card.className = "collection-button";
+    const cardTitle = document.createElement("strong");
+    cardTitle.textContent = project.name;
+    const category = document.createElement("small");
+    category.textContent = project.category;
+    card.append(number.cloneNode(true), cardTitle, category);
+    card.addEventListener("click", () => {
+      listDialog.close();
+      openPiece(index, listButton);
+    });
+    $("collection").append(card);
+  });
+
+  const featuredWorks = $("featured-works");
+  for (const index of [4, 6, 0, 3, 7]) {
+    const project = projects[index];
+    const card = document.createElement("button");
+    card.type = "button";
+    card.className = "work-card";
+    card.setAttribute("aria-controls", "piece-panel");
+    card.setAttribute("aria-haspopup", "dialog");
+
+    const visual = document.createElement("span");
+    visual.className = "work-card-visual";
+    const artworks = project.cover ? [project.cover] : project.sections[0].images;
+    for (const artwork of artworks) {
+      const image = document.createElement("img");
+      image.alt = "";
+      image.loading = "lazy";
+      image.decoding = "async";
+      image.src = artwork.src;
+      visual.append(image);
+    }
+
+    const label = document.createElement("span");
+    label.className = "work-card-label";
+    const category = document.createElement("small");
+    category.textContent = numberFor(index) + " · " + project.category;
+    const title = document.createElement("strong");
+    title.textContent = project.name;
+    const arrow = document.createElement("span");
+    arrow.className = "work-card-arrow";
+    arrow.setAttribute("aria-hidden", "true");
+    arrow.textContent = "↗";
+    label.append(category, title, arrow);
+    card.append(visual, label);
+    card.addEventListener("click", () => openPiece(index, card));
+    featuredWorks.append(card);
+  }
+
+  listButton.addEventListener("click", () => {
+    showHover(null, null);
+    listDialog.showModal();
+  });
+  document.querySelector('[data-info="about"]').addEventListener("click", () => {
+    $("info-heading").textContent = "关于";
+    $("info-subtitle").textContent = "阙志轩 · 视觉传达设计";
+    $("info-copy").textContent = "这份作品集收录影像、UI、平面与文创方向的创作。每块拼块对应一个项目或方向，转动立方体就能逐一探索。";
+    showHover(null, null);
+    infoDialog.showModal();
+  });
+  document.querySelectorAll("[data-home]").forEach((button) => {
+    button.addEventListener("click", () => {
+      if (location.hash === "#works") history.replaceState(history.state, "", location.pathname + location.search);
+      window.scrollTo({ top: 0 });
+      scene?.reset();
+    });
+  });
+  $("reset").addEventListener("click", () => scene?.reset());
+
+  function showFallback() {
+    status.hidden = false;
+    status.firstElementChild.textContent = "3D 场景不可用，可通过作品列表继续浏览。";
+    footerState.textContent = "列表浏览可用";
+    footerState.dataset.limited = "";
+    $("reset").disabled = true;
+    canvas.removeAttribute("tabindex");
+    showHover(null, null);
+  }
+
+  requestAnimationFrame(() => {
+    try {
+      scene = createCubeScene(canvas, {
+        onHover: showHover,
+        onSelect: (index) => openPiece(index, canvas),
+        onFallback: showFallback
+      });
+      if (!scene || footerState.hasAttribute("data-limited")) {
+        showFallback();
+        return;
+      }
+      status.hidden = true;
+      footerState.textContent = "3D 场景就绪";
+    } catch (error) {
+      console.error(error);
+      showFallback();
+    }
+  });
+  </script>
+  <template id="silver-demo-template">
+    <section class="silver-demo" aria-labelledby="silver-demo-heading">
+      <header class="silver-head">
+        <div class="silver-brand">
+          <img src="assets/silver-brand-icon.webp" alt="">
+          <div>
+            <h4 id="silver-demo-heading">银发严选</h4>
+            <small>购物操作演示</small>
+          </div>
+        </div>
+        <button type="button" class="silver-toggle" data-action="font" aria-pressed="false">大字模式</button>
+      </header>
+      <div class="silver-body">
+        <section class="silver-step" data-panel="search" aria-labelledby="silver-search-title">
+          <h4 id="silver-search-title" tabindex="-1">找商品</h4>
+          <form class="silver-search">
+            <label for="silver-query">搜索商品</label>
+            <input type="search" id="silver-query" maxlength="40" placeholder="例如 燕麦" autocomplete="off">
+            <button type="submit" class="silver-primary">搜索</button>
+          </form>
+          <div class="silver-shortcuts" role="group" aria-label="常用搜索">
+            <button type="button" data-query="燕麦">燕麦</button>
+            <button type="button" data-query="黑芝麻">黑芝麻</button>
+            <button type="button" data-query="">全部商品</button>
+          </div>
+          <p class="silver-status" role="status" data-results-status></p>
+          <div class="silver-products" data-products></div>
+        </section>
+        <section class="silver-step" data-panel="confirm" aria-labelledby="silver-confirm-title" hidden>
+          <h4 id="silver-confirm-title" tabindex="-1">确认订单信息</h4>
+          <dl class="silver-summary">
+            <div><dt>商品</dt><dd data-order-name></dd></div>
+            <div><dt>规格</dt><dd data-order-size></dd></div>
+            <div>
+              <dt>数量</dt>
+              <dd class="silver-quantity">
+                <button type="button" data-action="decrease" aria-label="减少数量">−</button>
+                <span data-order-count>1</span>
+                <button type="button" data-action="increase" aria-label="增加数量">＋</button>
+              </dd>
+            </div>
+            <div><dt>收货</dt><dd>示例收货地址</dd></div>
+            <div class="silver-order-total"><dt>实付合计</dt><dd data-order-total aria-live="polite"></dd></div>
+          </dl>
+          <div class="silver-actions">
+            <button type="button" class="silver-secondary" data-action="back">返回修改</button>
+            <button type="button" class="silver-primary" data-action="confirm">确认演示订单</button>
+          </div>
+        </section>
+        <section class="silver-step" data-panel="done" aria-labelledby="silver-done-title" hidden>
+          <h4 id="silver-done-title" tabindex="-1">演示订单已确认</h4>
+          <p class="silver-status" data-order-receipt></p>
+          <div class="silver-actions">
+            <button type="button" class="silver-primary" data-action="restart">重新体验</button>
+          </div>
+        </section>
+      </div>
+    </section>
+  </template>
+
+    </body>
+</html>
