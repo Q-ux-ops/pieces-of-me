@@ -1178,6 +1178,8 @@
       src: "assets/cloth-frame.webp", caption: "成片原帧 · 理正红布",
       alt: "成片中，阿远低头看着老程的双手为他理正红布小结"
     },
+    blenderOcean: { src: "assets/blender-ocean-cover.jpg", caption: "海洋动画 · 视频", alt: "阴云下的深色海面，起伏海浪中的浮标亮着警示灯", lazy: true },
+    blenderCat: { src: "assets/blender-cat-dachen.png", caption: "《小猫之旅》· 大臣", alt: "深灰底上的灰白小猫，有金色眼睛、粉色耳朵和高高翘起的尾巴", lazy: true },
     fox: {
       src: "assets/fox.webp", caption: "狐狸与营火 · 卡通渲染",
       alt: "蓝绿色树林中，红狐狸坐在篝火旁，前景布满红蘑菇"
@@ -1268,11 +1270,17 @@
       name: "Blender 三维渲染作品集",
       indexName: "3D 与产品",
       category: "建模 / 渲染",
-      description: "同样从一个三维场景出发，狐狸篝火用冷色树林衬出橙色火光，地铁车厢靠窗光拉开纵深。六张练习涵盖场景、角色和建筑。",
+      description: "同样从一个三维场景出发，狐狸篝火用冷色树林衬出橙色火光，地铁车厢靠窗光拉开纵深。作品涵盖场景、角色、建筑与海洋动画。",
       cover: art.fox,
       sections: [
         { title: "室内的两种光线", images: [art.carriage, art.corridor] },
-        { title: "角色与建筑", images: [art.character, art.diner, art.knight] }
+        { title: "角色与建筑", images: [art.character, art.diner, art.knight] },
+        {
+          title: "海洋动画",
+          images: [art.blenderOcean],
+          film: { src: "assets/blender-ocean.mp4", title: "海洋动画", label: "播放海洋动画" }
+        },
+        { title: "《小猫之旅》· 大臣", images: [art.blenderCat] }
       ]
     },
     {
@@ -1635,7 +1643,7 @@
         gallery.className = "case-gallery";
         if (!item.landscape && item.images.every(image => image.board)) gallery.classList.add("board-gallery");
         if (item.images.every(image => image.poster)) gallery.classList.add("poster-gallery");
-        gallery.append(...item.images.map(artwork => makeFigure(artwork)));
+        gallery.append(...item.images.map(artwork => makeFigure(artwork, item.film)));
         section.append(gallery);
       }
       if (item.externalUrl) {
