@@ -1156,6 +1156,12 @@
       src: "assets/poster.webp", caption: "《留守》· 电影概念海报",
       alt: "朱红色折面包住山水与人物的《留守》海报"
     },
+    fireseedBoard: { src: "assets/fireseed-design/fireseed-props-board.jpg", caption: "关键道具版展板", alt: "毕业设计展板展示项目背景、人物三视图、红布等关键道具和成片分镜", lazy: true, board: true },
+    fireseedSupport: { src: "assets/fireseed-design/fireseed-support-poster.png", caption: "《扶行》· 电影概念海报", alt: "阿远搀扶伤员走过倾斜的山路，右侧是火种·一九二七片名", lazy: true, poster: true },
+    fireseedContinuity: { src: "assets/fireseed-design/fireseed-continuity-poster.png", caption: "《接续》· 电影概念海报", alt: "两位战士背向画面，沿着山间蜿蜒的路继续前行", lazy: true, poster: true },
+    fireseedAcrylic: { src: "assets/fireseed-design/fireseed-acrylic-stand.png", caption: "组合亚克力立牌 · 一插版平面参考", alt: "人物、山水与红布三块图形的立牌组合及尺寸标注", lazy: true, board: true },
+    fireseedBox: { src: "assets/fireseed-design/fireseed-box-dieline.png", caption: "上下盖盒 · V4 平面套版参考", alt: "盒底与上盖并列，标出主面、侧边和展开尺寸", lazy: true, board: true },
+    fireseedBag: { src: "assets/fireseed-design/fireseed-paper-bag.png", caption: "纸质手提袋 · 正反面设计", alt: "手提袋正面为红布和片名，背面为三河阻敌、星火不灭及道具图标", lazy: true, board: true },
     withdrawal: {
       src: "assets/withdrawal.webp", caption: "成片原帧 · 并肩撤离",
       alt: "夜色里，两名战士相互搀扶，沿林间小路远去"
@@ -1278,6 +1284,11 @@
       film: { parts: ["assets/fireseed-1927-01.bin", "assets/fireseed-1927-02.bin", "assets/fireseed-1927-03.bin", "assets/fireseed-1927-04.bin", "assets/fireseed-1927-05.bin", "assets/fireseed-1927-06.bin", "assets/fireseed-1927-07.bin"], title: "火种·一九二七", label: "观看完整短片 · 10:50" },
       sections: [
         {
+          title: "毕业设计展板",
+          text: "从项目背景、人物三视图到红布、水碗和马灯，展板用九个成片画面串起短片的叙事。",
+          images: [art.fireseedBoard]
+        },
+        {
           title: "红布上的三次动作",
           text: "老程替阿远理正红布，阿远后来伸手轻触它，最后自己把它理好。第一次整理用老程的视角，观众看见双手从下方入画，也看见阿远的目光落在手上。这个视角把两个人的关系交代在手势和眼神里。",
           note: "文字分镜 A04 节选　“老程抽出被夹的原红布，理正原有小结”",
@@ -1293,9 +1304,14 @@
           clipLabel: "从 09:56 看片尾呼应"
         },
         {
+          title: "三张概念海报",
+          text: "《留守》用朱红色的折布包住人物与山水，《扶行》把视线留在相互搀扶的两人身上，《接续》让山路延伸到画面远处。",
+          images: [{ ...art.poster, poster: true }, art.fireseedSupport, art.fireseedContinuity]
+        },
+        {
           title: "从银幕到纸面",
-          text: "在《留守》海报上，红布的折痕被放大成一块朱红色面，包住人物与山水。故事书沿用折布形状作书封，纸张展开后，六格连成一条可以顺着读下去的画面。",
-          images: [art.poster, art.bookModel]
+          text: "故事书沿用折布形状作书封，纸张展开后，六格连成一条可以顺着读下去的画面。",
+          images: [art.bookModel]
         },
         {
           title: "折叠故事书 · A 面",
@@ -1306,6 +1322,21 @@
           title: "折叠故事书 · B 面",
           text: "B 面放置封面、人物介绍和补充文字。收拢后先看到书封，展开后再对照人物与故事。",
           images: [art.bookB]
+        },
+        {
+          title: "组合亚克力立牌",
+          text: "把扶行的人物、红布和山水拆成三块插片，分别插入同一底座。",
+          images: [art.fireseedAcrylic]
+        },
+        {
+          title: "包装平面 · 上下盖盒",
+          text: "上盖以红布与片名为主，盒底用线描道具呼应短片。套版标出上下盖主面的尺寸与折线。",
+          images: [art.fireseedBox]
+        },
+        {
+          title: "包装平面 · 纸质手提袋",
+          text: "正面沿用红布和片名，背面排入「三河阻敌，星火不灭」及道具图标。",
+          images: [art.fireseedBag]
         },
         {
           title: "我的分工与 AI 的使用",
