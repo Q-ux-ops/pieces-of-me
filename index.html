@@ -1110,6 +1110,21 @@
   <script>
   "use strict";
   const art = {
+    wanCover: { src: "assets/wan-er-ba/cover.webp", caption: "堂食应用 · AI 概念样机", alt: "印有碗儿吧标志的鲜虾云吞面、餐垫与墨绿围裙" },
+    wanEvolution: { src: "assets/wan-er-ba/logo-evolution.webp", caption: "Logo 设计推导", alt: "原始标志、拆开字形的横版和将红叶移到碗字的定稿", lazy: true, board: true },
+    wanGuidelines: { src: "assets/wan-er-ba/logo-guidelines.webp", caption: "标志保护区与最小尺寸", alt: "横版、竖版和独立图形的安全留白及建议最小尺寸", lazy: true, board: true },
+    wanPalette: { src: "assets/wan-er-ba/palette.webp", caption: "品牌配色", alt: "墨绿和米白主色、辅助色与点缀色的色块和色值", lazy: true, board: true },
+    wanMotifs: { src: "assets/wan-er-ba/visual-motifs.webp", caption: "四分圆纹样和麦粒符号", alt: "品牌图形拆解、连续四分圆纹样与红叶麦粒的反白使用", lazy: true, board: true },
+    wanStoreDay: { src: "assets/wan-er-ba/store-day.webp", caption: "门头日景 · AI 概念样机", alt: "日光下的墨绿门楣、米白立体字和暖木窗框", lazy: true },
+    wanStoreNight: { src: "assets/wan-er-ba/store-night.webp", caption: "门头夜景 · AI 概念样机", alt: "夜色中的碗儿吧招牌背光、暖色壁灯和店内照明", lazy: true },
+    wanInterior: { src: "assets/wan-er-ba/interior.webp", caption: "文化墙与吧台 · AI 概念样机", alt: "写有品牌口号的米白文化墙、四色图形和墨绿前台", lazy: true },
+    wanSignage: { src: "assets/wan-er-ba/signage.webp", caption: "点餐与店内导视", alt: "点餐立牌、桌牌、地滑警示和卫生间标识上的品牌图形", lazy: true, board: true },
+    wanMenu: { src: "assets/wan-er-ba/menu.webp", caption: "A4 热面菜单", alt: "墨绿底的大幅招牌菜区和分栏面食、加点价格示例", lazy: true, board: true },
+    wanUniform: { src: "assets/wan-er-ba/uniform.webp", caption: "店员工服 · AI 概念样机", alt: "米白色短袖的正反面与带四色识别图形的墨绿围裙", lazy: true },
+    wanTableware: { src: "assets/wan-er-ba/tableware.webp", caption: "水杯、碟子与筷套 · AI 概念样机", alt: "印有四色图形的水杯、红碗弧瓷碟和米白纸筷套", lazy: true },
+    wanTakeout: { src: "assets/wan-er-ba/takeout.webp", caption: "纸袋、纸碗与封签 · AI 概念样机", alt: "以米白和墨绿为底的外带纸袋、鲜虾云吞面和辣油红封签", lazy: true },
+    wanPoster: { src: "assets/wan-er-ba/poster.webp", caption: "招牌菜海报与上墙样机", alt: "鲜虾云吞面主题海报的平面与墙面展示效果", lazy: true, board: true },
+    wanSocial: { src: "assets/wan-er-ba/social.webp", caption: "社交头像与账号封面", alt: "四色图标组成的头像与墨绿宽幅品牌账号封面", lazy: true, board: true },
     adPlane: { src: "assets/ad-plane.png", caption: "飞机海报", alt: "一个孩子驾驶以 AD 钙奶瓶为主体的飞机，飞过星星与云朵", poster: true },
     adRocket: { src: "assets/ad-rocket.webp", caption: "火箭海报", alt: "一个孩子坐在奶瓶火箭的驾驶舱里，火箭喷着火焰飞向右上方", poster: true },
     adCar: { src: "assets/ad-car.png", caption: "汽车海报", alt: "一个孩子驾驶以 AD 钙奶瓶为车壳的白色汽车，沿红色道路前进", poster: true },
@@ -1192,11 +1207,50 @@
       sections: [{ images: [art.adPlane, art.adRocket, art.adCar] }]
     },
     {
-      name: "预留拼块",
-      indexName: "预留拼块",
-      category: "待补充作品",
-      description: "此拼块为后续作品保留。",
-      reserved: true
+      name: "碗儿吧｜邻里面馆品牌视觉",
+      indexName: "碗儿吧品牌视觉",
+      category: "品牌设计 / 餐饮视觉",
+      description: "以邻里面馆为设定，用四色四分圆、上扬的红色碗沿和红叶点笔，把店名与从进店到外带的体验连起来。",
+      cover: art.wanCover,
+      sections: [
+        {
+          title: "从原稿到红叶点笔",
+          text: "原来紧凑叠写的店名被拆成三个清晰的横排字形。小红叶落到「碗」字的宝盖头上，像一粒小麦，也成为封签和提示标识上的识别点。",
+          images: [art.wanEvolution]
+        },
+        {
+          title: "品牌色彩与标志用法",
+          text: "墨绿和米白承担大面积底色，辣油红突出重点。标志的四分圆可以拆开重复，用于橱窗、餐垫和包装边缘。",
+          landscape: true,
+          images: [art.wanGuidelines, art.wanPalette, art.wanMotifs]
+        },
+        {
+          title: "同一机位下的门头日夜",
+          text: "米白立体字装在墨绿门楣上。白天，木窗和小面积窗贴建立识别。入夜后，字标背光与室内灯光把入口照亮。",
+          images: [art.wanStoreDay, art.wanStoreNight]
+        },
+        {
+          title: "文化墙、吧台与导视",
+          text: "口号「面香飘十里，就等你到碗儿吧」放在店内墙面。点餐立牌、桌牌和公共提示用同一组图形，同时留出足够空间给菜名、桌号和方向。",
+          images: [art.wanInterior, art.wanSignage]
+        },
+        {
+          title: "堂食与外带",
+          text: "热面菜单先突出鲜虾云吞面，再分栏排列面食和加点。工服、餐具和外带包装把同一套识别带到手边，菜单价格为设计示例。",
+          images: [art.wanMenu, art.wanUniform, art.wanTableware, art.wanTakeout]
+        },
+        {
+          title: "招牌菜海报与线上视觉",
+          text: "主题海报和账号封面用同一碗热面，四色图形也能作为独立头像。店面、服装与产品场景以 AI 概念样机展示。",
+          landscape: true,
+          images: [art.wanPoster, art.wanSocial]
+        },
+        {
+          title: "完整品牌手册",
+          externalUrl: "assets/wan-er-ba/brand-system.pdf",
+          externalLabel: "查看完整品牌手册（20 页 PDF）",
+        }
+      ]
     },
     {
       name: "国风萌趣收藏品展示海报",
@@ -1503,6 +1557,7 @@
     }
     const image = document.createElement("img");
     image.alt = artwork.alt;
+    if (artwork.lazy) image.loading = "lazy";
     image.src = artwork.src;
     image.classList.toggle("case-qr", !!artwork.qr);
     const caption = document.createElement("figcaption");
@@ -1547,7 +1602,7 @@
       if (item.images) {
         const gallery = document.createElement("div");
         gallery.className = "case-gallery";
-        if (item.images.every(image => image.board)) gallery.classList.add("board-gallery");
+        if (!item.landscape && item.images.every(image => image.board)) gallery.classList.add("board-gallery");
         if (item.images.every(image => image.poster)) gallery.classList.add("poster-gallery");
         gallery.append(...item.images.map(artwork => makeFigure(artwork)));
         section.append(gallery);
@@ -1555,9 +1610,10 @@
       if (item.externalUrl) {
         const link = document.createElement("a");
         link.className = "case-action";
-        link.textContent = "在即时设计中打开";
+        link.textContent = item.externalLabel || "在即时设计中打开";
         link.href = item.externalUrl;
-        link.target = "_blank";
+        if (item.download) link.download = item.download;
+        else link.target = "_blank";
         link.rel = "noopener noreferrer";
         section.append(link);
       }
