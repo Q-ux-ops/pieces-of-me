@@ -587,7 +587,7 @@
 
   <script>
   "use strict";
-  function createCubeScene(canvas, { onHover, onSelect, onFallback } = {}) {
+  function createCubeScene(canvas, { projectColors, onHover, onSelect, onFallback } = {}) {
     const gl = canvas.getContext('webgl', { alpha: true, antialias: true });
     const unavailable = { select() {}, reset() {}, resize() {} };
 
@@ -596,6 +596,9 @@
       return unavailable;
     }
 
+    const materialColors = projectColors.map(color => [
+      ((color >> 16) & 255) / 255, ((color >> 8) & 255) / 255, (color & 255) / 255,
+    ]);
     const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
     const corners = [
       [0.59, 0.59, 0.59], [-0.59, 0.59, 0.59],
@@ -646,8 +649,9 @@
       'attribute vec3 aPoint; attribute vec3 aNormal;',
       'uniform mat4 uProjection; uniform mat3 uRotation;',
       'uniform vec3 uOrigin; uniform vec3 uView;',
-      'varying vec3 vNormal; varying vec3 vPosition;',
+      'varying vec3 vNormal; varying vec3 vPosition; varying vec3 vLocalPoint;',
       'void main() {',
+      '  vLocalPoint = aPoint;',
       '  vNormal = uRotation * aNormal;',
       '  vPosition = uRotation * aPoint + uOrigin + uView;',
       '  gl_Position = uProjection * vec4(vPosition, 1.0);',
@@ -655,18 +659,31 @@
     ].join('\n');
     const fragment = [
       'precision mediump float;',
-      'varying vec3 vNormal; varying vec3 vPosition;',
-      'uniform float uEmphasis; uniform float uDim;',
+      'varying vec3 vNormal; varying vec3 vPosition; varying vec3 vLocalPoint;',
+      'uniform vec3 uBaseColor; uniform float uEmphasis; uniform float uDim;',
       'void main() {',
       '  vec3 n = normalize(vNormal);',
       '  vec3 eye = normalize(-vPosition);',
       '  float key = max(dot(n, normalize(vec3(-0.55, 0.87, 0.72))), 0.0);',
       '  float fill = max(dot(n, normalize(vec3(0.90, 0.14, 0.44))), 0.0);',
-      '  float specular = pow(max(dot(n, normalize(eye + vec3(-0.48, 0.70, 0.52))), 0.0), 13.0);',
+      '  float specular = pow(max(dot(n, normalize(eye + vec3(-0.48, 0.70, 0.52))), 0.0), 30.0);',
       '  float rim = pow(1.0 - max(dot(n, eye), 0.0), 2.4);',
-      '  float light = 0.46 + 0.53 * key + 0.15 * fill + 0.06 * specular + 0.045 * rim;',
-      '  vec3 material = mix(vec3(0.970, 0.966, 0.940), vec3(0.76, 0.98, 0.045), uEmphasis * (0.77 + rim * 0.23));',
-      '  gl_FragColor = vec4(mix(material * light, vec3(0.092, 0.10, 0.083) * (0.75 + key * 0.75), uDim), 1.0);',
+      '  float light = 0.49 + 0.49 * key + 0.13 * fill;',
+      // The two smaller coordinates lie along the face, so the inset stays attached as the cube turns.
+      '  vec3 a = abs(vLocalPoint);',
+      '  float larger = max(min(a.x, a.y), max(min(a.x, a.z), min(a.y, a.z)));',
+      '  float smaller = min(a.x, min(a.y, a.z));',
+      '  vec2 panel = vec2(larger, smaller) - vec2(0.355);',
+      '  float contour = length(max(panel, 0.0)) + min(max(panel.x, panel.y), 0.0) - 0.044;',
+      '  float face = 1.0 - smoothstep(-0.004, 0.006, contour);',
+      '  float lip = 1.0 - smoothstep(0.001, 0.008, abs(contour + 0.013));',
+      '  vec3 graphite = mix(vec3(0.10, 0.12, 0.15), uBaseColor, 0.23);',
+      '  vec3 enamel = uBaseColor * (0.93 + 0.16 * vLocalPoint.y);',
+      '  vec3 material = mix(graphite, enamel, face);',
+      '  vec3 shade = material * light + vec3(0.10, 0.12, 0.14) * (specular * 0.72 + rim * 0.34);',
+      '  shade += lip * (0.065 + 0.065 * key) * mix(uBaseColor, vec3(0.9), 0.53);',
+      '  shade = mix(shade, vec3(0.76, 0.98, 0.045), uEmphasis * (0.72 * lip + 0.055 * rim));',
+      '  gl_FragColor = vec4(mix(shade, shade * 0.35 + vec3(0.023, 0.028, 0.035), uDim), 1.0);',
       '}',
     ].join('\n');
     const shadowVertex = [
@@ -760,7 +777,7 @@
     }
 
     const uniforms = Object.fromEntries(
-      ['Projection', 'Rotation', 'Origin', 'View', 'Emphasis', 'Dim']
+      ['Projection', 'Rotation', 'Origin', 'View', 'BaseColor', 'Emphasis', 'Dim']
         .map(name => [name, gl.getUniformLocation(model, 'u' + name)]),
     );
     const shadowCenter = gl.getUniformLocation(shadow, 'uCenter');
@@ -872,6 +889,7 @@
 
       for (const [index, origin] of pieces.entries()) {
         gl.uniform3fv(uniforms.Origin, origin);
+        gl.uniform3fv(uniforms.BaseColor, materialColors[index]);
         gl.uniform1f(uniforms.Emphasis, emphasis[index] * (active === index ? 0.91 : 2.45));
         gl.uniform1f(uniforms.Dim, active !== null && active !== index ? emphasis[active] * 0.81 : 0);
         gl.drawElements(gl.TRIANGLES, mesh.indices.length, gl.UNSIGNED_SHORT, 0);
@@ -1218,6 +1236,7 @@
   const projects = [
     {
       name: "娃哈哈 AD 钙奶系列海报",
+      cubeColor: 0xe9493c,
       indexName: "娃哈哈 AD 钙奶海报",
       category: "广告设计 / 系列海报",
       description: "围绕「小小的 AD 钙，大大的梦」，把奶瓶融入飞机、火箭和汽车三种造型。三张海报都沿用红绿配色和立体字。",
@@ -1225,6 +1244,7 @@
     },
     {
       name: "碗儿吧｜邻里面馆品牌视觉",
+      cubeColor: 0x369863,
       indexName: "碗儿吧品牌视觉",
       category: "品牌设计 / 餐饮视觉",
       description: "以邻里面馆为设定，用四色四分圆、上扬的红色碗沿和红叶点笔，把店名与从进店到外带的体验连起来。",
@@ -1271,6 +1291,7 @@
     },
     {
       name: "中国瓷器展｜展览海报",
+      cubeColor: 0x51c5c0,
       indexName: "中国瓷器展",
       category: "展览海报 / 平面设计",
       description: "层叠横线在青绿色背景上勾出瓷瓶轮廓，细密波纹呼应器物曲线。左侧竖排中英文展名，右下角集中排布展讯。",
@@ -1278,6 +1299,7 @@
     },
     {
       name: "Blender 三维渲染作品集",
+      cubeColor: 0x846fe8,
       indexName: "3D 与产品",
       category: "建模 / 渲染",
       description: "同样从一个三维场景出发，狐狸篝火用冷色树林衬出橙色火光，地铁车厢靠窗光拉开纵深。作品涵盖场景、角色、建筑与海洋动画。",
@@ -1295,6 +1317,7 @@
     },
     {
       name: "火种·一九二七",
+      cubeColor: 0xbc5c38,
       indexName: "火种·一九二七",
       category: "毕业设计 / 动画与文创",
       description: "以 1927 年三河坝战役为背景，短片通过虚构人物阿远与老程，交叉讲述留守与撤离。老程替阿远理正领口的一块红布，成为阿远记住这份照顾的线索。",
@@ -1364,6 +1387,7 @@
     },
     {
       name: "宝矿力水特 2026｜闪电英雄争霸赛",
+      cubeColor: 0x2569de,
       indexName: "宝矿力赛事视觉",
       category: "赛事视觉 / 活动设计",
       description: "校园篮球赛事视觉提案。蓝白主视觉中的球员、闪电和球场线条延伸到朋友圈倒计时、赛场导视、现场装置和观众互动。",
@@ -1402,6 +1426,7 @@
     },
     {
       name: "银发严选",
+      cubeColor: 0xe9b45e,
       indexName: "银发严选",
       category: "UI 设计 / 适老化电商",
       description: "面向长辈的移动端购物界面设计。原稿覆盖商品查找、下单、订单物流和适老化设置，也包含 AI 助手与家人协助入口。",
@@ -1432,6 +1457,7 @@
     },
     {
       name: "超能植净系列海报",
+      cubeColor: 0xda8fb5,
       indexName: "超能植净海报",
       category: "广告设计 / 系列海报",
       description: "白兰、白鸢尾和玫瑰分别以薄荷绿、清透蓝和柔粉为主色。三张海报都用半透明花瓣与水珠表现花的质感，并沿用同一套品牌排版。",
@@ -1924,6 +1950,7 @@
   requestAnimationFrame(() => {
     try {
       scene = createCubeScene(canvas, {
+        projectColors: projects.map(project => project.cubeColor),
         onHover: showHover,
         onSelect: (index) => openPiece(index, canvas),
         onFallback: showFallback
