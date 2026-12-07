@@ -1110,6 +1110,14 @@
   <script>
   "use strict";
   const art = {
+    pocariCover: { src: "assets/pocari-sweat/cover.webp", caption: "全案封面 · 活动主视觉", alt: "蓝白赛事主视觉和观众入口装置并排展示", lazy: true, board: true },
+    pocariCountdown: { src: "assets/pocari-sweat/countdown.webp", caption: "微信朋友圈倒计时", alt: "开赛前 3 天、2 天、1 天的三张竖版记分牌主题海报", lazy: true, board: true },
+    pocariFlag: { src: "assets/pocari-sweat/flag.webp", caption: "校园道旗", alt: "球衣式切角下摆的双面道旗，分别呈现两位球员", lazy: true, board: true },
+    pocariWayfinding: { src: "assets/pocari-sweat/wayfinding.webp", caption: "赛场导视", alt: "签到检录、比赛球场、能量补给和互动挑战的四种箭头标牌", lazy: true, board: true },
+    pocariStation: { src: "assets/pocari-sweat/station.webp", caption: "满电补给站", alt: "蓝色开放式棚体的效果示意和收银、取货、试饮柜面的组合平稿", lazy: true, board: true },
+    pocariAwards: { src: "assets/pocari-sweat/awards.webp", caption: "领奖台与颁奖区", alt: "颁奖背景板、异形侧翼与冠、亚、季军领奖台的组合示意", lazy: true, board: true },
+    pocariChallenge: { src: "assets/pocari-sweat/challenge.webp", caption: "闪电投篮挑战", alt: "投篮机立面、机台贴画和 30 秒投篮挑战规则牌", lazy: true, board: true },
+    pocariHandheld: { src: "assets/pocari-sweat/handheld.webp", caption: "互动手举牌", alt: "满电开场、迎篮上场和闪电一投三款异形手举牌", lazy: true, board: true },
     wanCover: { src: "assets/wan-er-ba/cover.webp", caption: "堂食应用 · AI 概念样机", alt: "印有碗儿吧标志的鲜虾云吞面、餐垫与墨绿围裙" },
     wanEvolution: { src: "assets/wan-er-ba/logo-evolution.webp", caption: "Logo 设计推导", alt: "原始标志、拆开字形的横版和将红叶移到碗字的定稿", lazy: true, board: true },
     wanGuidelines: { src: "assets/wan-er-ba/logo-guidelines.webp", caption: "标志保护区与最小尺寸", alt: "横版、竖版和独立图形的安全留白及建议最小尺寸", lazy: true, board: true },
@@ -1353,10 +1361,42 @@
       ]
     },
     {
-      name: "《教父》视听语言分析",
-      indexName: "影像研究",
-      category: "创意实验 / 影像研究",
-      description: "镜头、构图与声音的分析案例待补充。"
+      name: "宝矿力水特 2026｜闪电英雄争霸赛",
+      indexName: "宝矿力赛事视觉",
+      category: "赛事视觉 / 活动设计",
+      description: "校园篮球赛事视觉提案。蓝白主视觉中的球员、闪电和球场线条延伸到朋友圈倒计时、赛场导视、现场装置和观众互动。",
+      cover: art.pocariCover,
+      sections: [
+        {
+          title: "开赛倒计时",
+          text: "以场边记分牌为版式，依次提示距开赛 3 天、2 天、1 天。",
+          images: [art.pocariCountdown]
+        },
+        {
+          title: "校园与赛场导视",
+          text: "双面道旗使用两位球员，箭头标牌分别引导签到检录、比赛球场、能量补给和互动挑战。",
+          landscape: true,
+          images: [art.pocariFlag, art.pocariWayfinding]
+        },
+        {
+          title: "补给站与颁奖区",
+          text: "补给站分出收银、取货和试饮柜面。颁奖区用主视觉背景板、两侧异形板和三级领奖台组织正面画面。",
+          landscape: true,
+          images: [art.pocariStation, art.pocariAwards]
+        },
+        {
+          title: "投篮挑战与助威",
+          text: "30 秒投篮挑战配套机台贴画和规则牌，三款手举牌用于打卡合影和看台助威。",
+          landscape: true,
+          images: [art.pocariChallenge, art.pocariHandheld]
+        },
+        {
+          title: "完整设计全案",
+          text: "全案还包括篮板广告、观众入口、围挡、合影框、奖牌和荣誉证书。交付清单可按页码跳转，最后一页列出独立平稿及规格。",
+          externalUrl: "assets/pocari-sweat/design-delivery.pdf",
+          externalLabel: "查看完整设计全案（16 页 PDF）",
+        }
+      ]
     },
     {
       name: "银发严选",
